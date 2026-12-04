@@ -25,9 +25,9 @@ SITE = 'https://invoiceo.in'
 NAME = 'Invoiceo'
 BUSINESS = 'Madcreations'
 EMAIL = 'madhanprasat2002r@gmail.com'
-VERSION = '1.0.14'
-RELEASE_DATE = '17 November 2026'
-RELEASE_ISO = '2026-11-17'
+VERSION = '1.0.15'
+RELEASE_DATE = '4 December 2026'
+RELEASE_ISO = '2026-12-04'
 # When the website's own text last changed. Set it to the publish date whenever
 # page content changes between app releases; pages use the later of this and
 # RELEASE_ISO as their dateModified and sitemap <lastmod>. PAGE_UPDATED can give
@@ -1734,6 +1734,21 @@ changelog_body = page_head('Updates', f'What’s new in {NAME}', 'Every release,
     <article class="release" id="v{VERSION}">
       <h2>Version {VERSION} {badge('Latest', 'brand')}</h2>
       <p class="date">{date_tag(RELEASE_ISO)}</p>
+      <ul>
+        <li><b>Bills that add up.</b> With a discount on a price that includes tax, the Discount row now shows the discount before tax, so Subtotal − Discount + Tax is exactly the Total on screen, in the invoice details, on A4 bills and on thermal receipts. Round off is worked out from the total as printed and never shows −0.00. With one GST rate for the whole invoice, the CGST and SGST shown for each item now add up to the invoice tax.</li>
+        <li><b>Thermal receipts that fit.</b> Large amounts are no longer cut off: each column is as wide as its longest amount, and when the table does not fit the paper the receipt switches to the detailed layout. Subtotal is always printed, and bills with more than 100 lines stay in line.</li>
+        <li><b>Grid Classic and A6.</b> “Show phone” turned off is respected when there is no logo, and on A6 paper the bank details, UPI QR code and signature fit on the page.</li>
+        <li><b>Find the right product.</b> Scanning a barcode adds the product with that exact SKU. Product search also looks in SKU, HSN and alias, shows exact matches first, and in the Standard layout clicking a result no longer closes the list first.</li>
+        <li><b>The bill number everywhere.</b> Searching invoices, the invoice CSV export, downloading PDFs by number range, the Invoice Status and Receivables reports and customer statements all use the number printed on the bill. New payment receipts are numbered after the bill too (00000001-R1); receipts you already have keep their numbers.</li>
+        <li><b>Safer CSV import.</b> When a row updates a customer or product you already have, an empty cell keeps the saved value instead of erasing it (stock, tax, price, HSN, phone, GSTIN and more). A row repeated in the file is imported once, and amounts that are too large are skipped with a message.</li>
+        <li><b>Safer backups.</b> A backup made by a newer version of Invoiceo is refused with a clear message (update Invoiceo first), instead of being restored only in part.</li>
+        <li><b>Small fixes.</b> Amount fields take up to 10 digits before the decimal point, so very large numbers no longer freeze the charts, and a charge amount accepts only numbers. A very long item description is limited to 1000 characters. Sorting customers by “ID (newest first)” follows the order they were added.</li>
+        <li>Your data and settings are unchanged: this release needs no database upgrade.</li>
+      </ul>
+    </article>
+    <article class="release" id="v1.0.14">
+      <h2>Version 1.0.14</h2>
+      <p class="date">{date_tag("2026-11-17")}</p>
       <ul>
         <li><b>Save a draft in the Standard layout too.</b> The New Invoice page now has a <b>Draft</b> button, and when you leave a half-made invoice the question offers <b>Save Draft</b> next to Keep Editing, Discard and Save. Your drafts are listed above the Invoices, Quotations and Receipts lists, and <b>Continue</b> opens one again. Drafts are shared with the Modern layout.</li>
         <li><b>A draft remembers the Payment choice.</b> If you chose Partial or Paid (with the amount, the method and the reference), it comes back when you continue the draft. Nothing is recorded until you create the invoice.</li>
