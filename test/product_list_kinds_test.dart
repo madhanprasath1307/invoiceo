@@ -140,4 +140,36 @@ void main() {
     expect(await ProductService.getProductMetadata('s1'), isNull);
     expect((await ProductService.getProductMetadata('p1'))?.notes, 'y');
   });
+
+  // Billing search (getProductsPaginated): also used by barcode scans.
+  group('billing product search', () {
+    Future<List<String>> pick(String q, {String? type, int limit = 30}) async =>
+        (await ProductService.getProductsPaginated(
+                offset: 0, limit: limit, query: q, type: type))
+            .map((e) => e.id)
+            .toList();
+
+    test('finds a SKU, and counts it', () async {
+      await ProductService.upsertProductMetadata(
+          ProductMetadata(productId: 'p3', skuCode: '8901234567890'));
+      expect(await pick('8901234567890'), ['p3']);
+      expect(await ProductService.getProductCount('8901234567890'), 1);
+      expect(await pick('8901234567890', type: 'service'), isEmpty);
+    });
+
+    test('an exact code comes first even past the page limit', () async {
+      // 'Item p1'... all contain "1"; HSN 1001 on most. Exact SKU "1" wins.
+      await ProductService.upsertProductMetadata(
+          ProductMetadata(productId: 's2', skuCode: '1'));
+      expect((await pick('1', limit: 1)).single, 's2');
+    });
+
+    test('spaces around the text are ignored; % and _ are plain text',
+        () async {
+      expect(await pick('  Item p3  '), ['p3']);
+      expect(await pick('%'), isEmpty);
+      expect(await pick('Item_p3'), isEmpty);
+    });
+  });
 }
+

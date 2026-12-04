@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:invoiceo/domain/invoice_calculator.dart';
@@ -13,6 +14,37 @@ const _tag = 'PaymentService';
 class PaymentService {
   static final _dbHelper = DatabaseHelper();
   static const _uuid = Uuid();
+
+  /// The next receipt number for [invoice]: "<number printed on the bill>-R<n>".
+  /// A bill that already has receipts keeps their prefix (receipts made
+  /// before 1.0.15 used the internal id), and n is taken across every saved
+  /// receipt with that prefix, so no two receipts ever share a number.
+  static Future<String> _nextReceiptNumber(
+      DatabaseExecutor txn, Invoice invoice) async {
+    final own = await txn.rawQuery(
+      'SELECT receipt_number FROM invoice_payments WHERE invoice_id = ?',
+      [invoice.id],
+    );
+    final prefix = PaymentReceiptNumbers.receiptPrefix(
+      billLabel: PaymentReceiptNumbers.billLabel(invoice),
+      billReceiptNumbers: own.map((row) => row['receipt_number'] as String?),
+    );
+    final escaped = prefix
+        .replaceAll(r'\', r'\\')
+        .replaceAll('%', r'\%')
+        .replaceAll('_', r'\_');
+    final same = await txn.rawQuery(
+      r"SELECT receipt_number FROM invoice_payments WHERE receipt_number LIKE ? ESCAPE '\'",
+      ['$escaped-R%'],
+    );
+    return PaymentReceiptNumbers.nextReceiptNumber(
+      prefix: prefix,
+      existingReceiptNumbers: [
+        ...own.map((row) => row['receipt_number'] as String?),
+        ...same.map((row) => row['receipt_number'] as String?),
+      ],
+    );
+  }
 
   // ─────────────────────────────────────────────
   // Add a payment — all snapshot fields computed inside a transaction.
@@ -35,16 +67,9 @@ class PaymentService {
       );
       final previouslyPaid = (sumResult.first['total'] as num).toDouble();
 
-      // 2. Determine next receipt suffix using MAX to avoid reuse after deletions
-      final suffixResult = await txn.rawQuery(
-        'SELECT receipt_number FROM invoice_payments WHERE invoice_id = ?',
-        [invoice.id],
-      );
-      final receiptNumber = PaymentReceiptNumbers.nextReceiptNumber(
-        invoiceId: invoice.id,
-        existingReceiptNumbers:
-            suffixResult.map((row) => row['receipt_number'] as String?),
-      );
+      // 2. Next receipt number (named after the number printed on the bill)
+
+      final receiptNumber = await _nextReceiptNumber(txn, invoice);
 
       // 3. Compute tax portion proportionally
       final taxAmountPaid = invoice.total > 0
@@ -95,15 +120,7 @@ class PaymentService {
         final amountPaid = invoice.balanceDue;
         if (amountPaid <= InvoiceCalculator.moneyEpsilon) continue;
 
-        final suffixResult = await txn.rawQuery(
-          'SELECT receipt_number FROM invoice_payments WHERE invoice_id = ?',
-          [invoice.id],
-        );
-        final receiptNumber = PaymentReceiptNumbers.nextReceiptNumber(
-          invoiceId: invoice.id,
-          existingReceiptNumbers:
-              suffixResult.map((row) => row['receipt_number'] as String?),
-        );
+        final receiptNumber = await _nextReceiptNumber(txn, invoice);
 
         final taxAmountPaid = invoice.total > 0
             ? (amountPaid * (invoice.tax / invoice.total))
@@ -159,15 +176,7 @@ class PaymentService {
         );
         final previouslyPaid = (sumResult.first['total'] as num).toDouble();
 
-        final suffixResult = await txn.rawQuery(
-          'SELECT receipt_number FROM invoice_payments WHERE invoice_id = ?',
-          [invoice.id],
-        );
-        final receiptNumber = PaymentReceiptNumbers.nextReceiptNumber(
-          invoiceId: invoice.id,
-          existingReceiptNumbers:
-              suffixResult.map((row) => row['receipt_number'] as String?),
-        );
+        final receiptNumber = await _nextReceiptNumber(txn, invoice);
 
         final taxAmountPaid = invoice.total > 0
             ? (amountPaid * (invoice.tax / invoice.total))

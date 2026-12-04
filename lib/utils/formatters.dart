@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 /// Leading characters that make Excel/LibreOffice treat a cell as a formula.
@@ -32,6 +33,30 @@ String buildQuotedCsv(List<List<dynamic>> rows) {
 }
 
 class AppFormatters {
+  /// Amount, price, quantity and discount inputs: at most 10 digits before
+  /// the decimal point. A mistyped huge value used to freeze the charts.
+  /// Commas group thousands; a leading minus does not count.
+  static final TextInputFormatter amountInputCap = amountInputCapFor();
+
+  /// [amountInputCap] for a field where the comma is the decimal mark
+  /// (French and Spanish table cells), so the decimals are not counted.
+  static TextInputFormatter amountInputCapFor({bool commaDecimal = false}) =>
+      TextInputFormatter.withFunction((oldValue, newValue) {
+        String whole(String t) => (commaDecimal
+                ? t.replaceAll(',', '.')
+                : t.replaceAll(',', ''))
+            .replaceFirst('-', '')
+            .split('.')
+            .first;
+        final w = whole(newValue.text).length;
+        if (w <= maxAmountDigits) return newValue;
+        // A value saved before the cap may already be longer: edits that do
+        // not make it longer (deleting, changing decimals) still go through.
+        return w > whole(oldValue.text).length ? oldValue : newValue;
+      });
+
+  static const int maxAmountDigits = 10;
+
   static final _dateFormat = DateFormat('dd MMM yyyy');
   // ASCII digits in every language, like the PDFs (Nepali would otherwise
   // switch to Devanagari digits).

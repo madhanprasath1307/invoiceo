@@ -194,7 +194,8 @@ class CustomerService
     final dir = ascending ? 'ASC' : 'DESC';
     return switch (orderBy) {
       'name' => 'name COLLATE NOCASE $dir, id ASC',
-      'id' => 'id $dir',
+      // Ids are random UUIDs: rowid follows the order customers were added.
+      'id' => 'rowid $dir',
       _ => 'id ASC',
     };
   }

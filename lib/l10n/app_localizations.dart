@@ -9847,6 +9847,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Received {received} · Balance due {balance}'**
   String createInvoicePaymentReceivedLine(String received, String balance);
+
+  /// CSV import: a row that repeats an earlier row of the same file is skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {n}: same as row {first} in this file — skipped'**
+  String csvRowDuplicateInFileMessage(int n, int first);
+
+  /// CSV import: a number of 10 or more digits before the decimal point; column is the CSV column name.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {n}: {column} \"{value}\" is too large — skipped'**
+  String csvRowValueTooLargeMessage(int n, String column, String value);
 }
 
 class _AppLocalizationsDelegate

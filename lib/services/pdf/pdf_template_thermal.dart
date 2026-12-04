@@ -393,12 +393,12 @@ pw.Page buildThermalTemplate(
 
       // ── Totals ──
       pw.SizedBox(height: 2),
-      if (invoice.totalDiscount > 0)
-        labelValue('Subtotal:',
-            '$currencySymbol ${invoice.grossSubtotal.toStringAsFixed(2)}'),
+      // Always shown, so the bill adds up line by line to the total.
+      labelValue('Subtotal:',
+          '$currencySymbol ${invoice.grossSubtotal.toStringAsFixed(2)}'),
       if (invoice.totalDiscount > 0)
         labelValue('Discount:',
-            '-$currencySymbol ${invoice.totalDiscount.toStringAsFixed(2)}'),
+            '-$currencySymbol ${invoice.taxableDiscount.toStringAsFixed(2)}'),
       if (invoice.taxMode != TaxMode.none)
         labelValue(invoiceTaxLabel(invoice),
             '$currencySymbol ${invoice.tax.toStringAsFixed(2)}'),

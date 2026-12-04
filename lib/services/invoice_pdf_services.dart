@@ -107,6 +107,17 @@ class InvoicePdfServices {
 
   static Future<void> showInvoiceDetails(
       BuildContext context, Invoice invoice) async {
+    String money(double v) => '${invoice.currencySymbol} ${v.toStringAsFixed(2)}';
+    Widget row(String label, String value, {bool boldValue = false}) => Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+            Text(value,
+                style: boldValue
+                    ? const TextStyle(fontWeight: FontWeight.bold)
+                    : null),
+          ],
+        );
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -139,34 +150,24 @@ class InvoicePdfServices {
                     ),
                   )),
               const Divider(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Subtotal:',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text(
-                      '${invoice.currencySymbol} ${invoice.subtotal.toStringAsFixed(2)}'),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(_taxLabel(invoice),
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(
-                      '${invoice.currencySymbol} ${invoice.tax.toStringAsFixed(2)}'),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Total:',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  Text(
-                      '${invoice.currencySymbol} ${invoice.total.toStringAsFixed(2)}',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                ],
-              ),
+              // Same rows as the PDF totals, so the dialog adds up.
+              row('Subtotal:',
+                  money(invoice.totalDiscount > 0
+                      ? invoice.grossSubtotal
+                      : invoice.subtotal)),
+              if (invoice.totalDiscount > 0)
+                row('Discount:', '-${money(invoice.taxableDiscount)}'),
+              row(_taxLabel(invoice), money(invoice.tax)),
+              for (final c in invoice.additionalCosts)
+                row('${c.label.isEmpty ? 'Extra Cost' : c.label}:',
+                    c.amount < 0 ? '-${money(-c.amount)}' : money(c.amount)),
+              if (invoice.invoiceDiscountAmount > 0)
+                row(
+                    invoice.invoiceDiscountType == InvoiceDiscountType.percent
+                        ? 'Extra Discount (${invoice.invoiceDiscountValue.toStringAsFixed(1)}%):'
+                        : 'Extra Discount:',
+                    '-${money(invoice.invoiceDiscountAmount)}'),
+              row('Total:', money(invoice.total), boldValue: true),
               if (invoice.notes != null && invoice.notes!.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 const Text('Notes:',

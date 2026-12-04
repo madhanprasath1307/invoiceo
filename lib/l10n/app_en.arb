@@ -3927,5 +3927,32 @@
         "type": "String"
       }
     }
+  },
+  "csvRowDuplicateInFileMessage": "Row {n}: same as row {first} in this file — skipped",
+  "@csvRowDuplicateInFileMessage": {
+    "description": "CSV import: a row that repeats an earlier row of the same file is skipped.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "first": {
+        "type": "int"
+      }
+    }
+  },
+  "csvRowValueTooLargeMessage": "Row {n}: {column} \"{value}\" is too large — skipped",
+  "@csvRowValueTooLargeMessage": {
+    "description": "CSV import: a number of 10 or more digits before the decimal point; column is the CSV column name.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

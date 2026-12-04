@@ -513,11 +513,11 @@ class InvoiceService {
       whereArgs.add(AppDate.dateKeyEnd(toDate));
     }
     if (fromId != null) {
-      whereParts.add('CAST(id AS INTEGER) >= ?');
+      whereParts.add('$_numberExpr >= ?');
       whereArgs.add(fromId);
     }
     if (toId != null) {
-      whereParts.add('CAST(id AS INTEGER) <= ?');
+      whereParts.add('$_numberExpr <= ?');
       whereArgs.add(toId);
     }
 
@@ -556,11 +556,11 @@ class InvoiceService {
       whereArgs.add(AppDate.dateKeyEnd(toDate));
     }
     if (fromId != null) {
-      whereParts.add('CAST(id AS INTEGER) >= ?');
+      whereParts.add('$_numberExpr >= ?');
       whereArgs.add(fromId);
     }
     if (toId != null) {
-      whereParts.add('CAST(id AS INTEGER) <= ?');
+      whereParts.add('$_numberExpr <= ?');
       whereArgs.add(toId);
     }
 
@@ -641,6 +641,10 @@ class InvoiceService {
     return (result.first.values.first as int?) ?? 0;
   }
 
+  /// The number printed on the bill (per type), as a number; legacy rows
+  /// without one fall back to the id. Used by every "Invoice # range".
+  static const _numberExpr = 'CAST(COALESCE(invoice_number, id) AS INTEGER)';
+
   /// WHERE clause shared by [getInvoicesPaginated] and [getInvoiceCount] —
   /// everything in [filter] that's expressible on stored columns.
   static (String, List<Object?>) _listWhere(String searchQuery,
@@ -649,8 +653,11 @@ class InvoiceService {
     final whereArgs = <Object?>[];
 
     if (searchQuery.isNotEmpty) {
-      whereParts.add('(customer_name LIKE ? OR id LIKE ?)');
-      whereArgs.addAll(['%$searchQuery%', '%$searchQuery%']);
+      // The number printed on the bill (and a custom number) as well as the
+      // internal id.
+      whereParts.add('(customer_name LIKE ? OR id LIKE ? '
+          'OR invoice_number LIKE ? OR custom_invoice_number LIKE ?)');
+      whereArgs.addAll(List.filled(4, '%$searchQuery%'));
     }
     if (filterType != null && filterType.isNotEmpty) {
       whereParts.add('type = ?');
@@ -668,7 +675,7 @@ class InvoiceService {
       whereParts.add('date <= ?');
       whereArgs.add(AppDate.dateKeyEnd(filter.dateTo!));
     }
-    const numberExpr = 'CAST(COALESCE(invoice_number, id) AS INTEGER)';
+    const numberExpr = _numberExpr;
     if (filter.numberFrom != null) {
       whereParts.add('$numberExpr >= ?');
       whereArgs.add(filter.numberFrom);

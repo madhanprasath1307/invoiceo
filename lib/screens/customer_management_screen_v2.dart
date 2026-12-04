@@ -809,6 +809,11 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
         ),
       ));
 
+      // Email / phone (lower case) -> the CSV row that first used it, so a
+      // customer repeated in the same file is imported once.
+      final seenInFile = <String, int>{};
+      // Saved customer id -> the CSV row that already overwrites it.
+      final seenExisting = <String, int>{};
       for (int i = 0; i < dataRows.length; i++) {
         final row = dataRows[i];
         progress.value = i + 1;
@@ -819,15 +824,46 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
         }
         final email = getField(row, 'email');
         final phone = getField(row, 'phone');
+        final keys = [
+          if (email.isNotEmpty) 'e:${email.toLowerCase()}',
+          if (phone.isNotEmpty) 'p:${phone.toLowerCase()}',
+        ];
+        final firstRow = keys
+            .map((k) => seenInFile[k])
+            .firstWhere((r) => r != null, orElse: () => null);
+        if (firstRow != null) {
+          errors.add(l10n.csvRowDuplicateInFileMessage(i + 2, firstRow));
+          continue;
+        }
+        for (final k in keys) {
+          seenInFile[k] = i + 2;
+        }
         final existing = await ref.read(customerRepositoryProvider).findDuplicate(email, phone);
+        // Two rows matching the same saved customer (one by email, one by
+        // phone): only the first one overwrites it.
+        if (existing != null) {
+          final prev = seenExisting[existing.id];
+          if (prev != null) {
+            errors.add(l10n.csvRowDuplicateInFileMessage(i + 2, prev));
+            continue;
+          }
+          seenExisting[existing.id] = i + 2;
+        }
+        // Overwrite: a column the CSV does not have, or a blank cell, keeps
+        // the saved value (instead of wiping the address, GSTIN... to blank).
+        // To clear a field, edit the customer in the app.
+        String field(String col, String? saved) {
+          final value = getField(row, col);
+          return existing != null && value.isEmpty ? (saved ?? '') : value;
+        }
         final customer = Customer(
           id: existing?.id ?? const Uuid().v4(),
           name: name,
-          email: email,
-          phone: phone,
-          address: getField(row, 'address'),
-          gstin: getField(row, 'tax_number'),
-          businessName: getField(row, 'business_name'),
+          email: field('email', existing?.email),
+          phone: field('phone', existing?.phone),
+          address: field('address', existing?.address),
+          gstin: field('tax_number', existing?.gstin),
+          businessName: field('business_name', existing?.businessName),
         );
         if (existing != null) {
           duplicates.add(customer);

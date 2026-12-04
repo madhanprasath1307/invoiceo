@@ -80,7 +80,8 @@ class ExportService {
       }).join('; ');
 
       return <dynamic>[
-        inv.id,
+        // The number printed on the bill, not the internal id.
+        inv.invoiceNumber ?? inv.id,
         csvDate.format(inv.date),
         inv.dueDate != null ? csvDate.format(inv.dueDate!) : '',
         inv.customer.name,

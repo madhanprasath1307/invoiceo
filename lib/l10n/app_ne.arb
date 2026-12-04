@@ -1548,5 +1548,7 @@
   "backupEmptySubtitle": "माथि ब्याकअप बनाउनुहोस्, वा स्वचालित ब्याकअप सुरु गर्नुहोस्।",
   "backupKindBeforeRestore": "पुनर्स्थापना अघि",
   "backupKindJson": "JSON निर्यात",
-  "backupFormatDatabase": "डेटाबेस"
+  "backupFormatDatabase": "डेटाबेस",
+  "csvRowDuplicateInFileMessage": "पङ्क्ति {n}: यस फाइलको पङ्क्ति {first} जस्तै — छोडियो",
+  "csvRowValueTooLargeMessage": "पङ्क्ति {n}: {column} \"{value}\" धेरै ठूलो छ — छोडियो"
 }

@@ -109,7 +109,14 @@ pw.MultiPage buildGridClassicTemplate(
   final double textScale = fontScale * fontSizeScale;
   // Bank/UPI boxes share a row with the signature: grow with textScale but
   // never below today's size, so A5/A6 don't push the signature off-page.
-  final double bankUpiScale = textScale < 1 ? 1.0 : textScale;
+  // A6 is the exception: A4-sized boxes and QR overflow its width and cut
+  // the signature off, so their text follows the page like the rest of A6.
+  final double bankUpiScale =
+      isA6 ? textScale : (textScale < 1 ? 1.0 : textScale);
+  // QR size and box padding: A4 and A5 keep their fixed size; A6 shrinks
+  // with a 0.7 floor so the QR stays about 22 mm wide and still scans.
+  final double bankUpiBoxScale =
+      isA6 ? (textScale < 0.7 ? 0.7 : textScale) : 1.0;
   final double totalsBoxWidth =
       landscape ? (contentWidth * 0.32).clamp(180.0, 340.0) : 200 * fontScale * totalsScale;
   final double innerPad = gridClassicPdfStyle.sectionPadding * fontScale;
@@ -288,7 +295,7 @@ pw.MultiPage buildGridClassicTemplate(
                       pw.Text(company!.address,
                           textAlign: pw.TextAlign.center,
                           style: pw.TextStyle(fontSize: subFont)),
-                    if ((company?.phone ?? '').isNotEmpty)
+                    if (showPhone && (company?.phone ?? '').isNotEmpty)
                       pw.Text('Ph: ${company!.phone}',
                           textAlign: pw.TextAlign.center,
                           style: pw.TextStyle(fontSize: subFont)),
@@ -483,7 +490,7 @@ pw.MultiPage buildGridClassicTemplate(
                         '$currencySymbol ${(invoice.totalDiscount > 0 ? invoice.grossSubtotal : invoice.subtotal).toStringAsFixed(2)}'),
                     if (invoice.totalDiscount > 0)
                       totalsRow('Discount',
-                          '-$currencySymbol ${invoice.totalDiscount.toStringAsFixed(2)}'),
+                          '-$currencySymbol ${invoice.taxableDiscount.toStringAsFixed(2)}'),
                     if (invoice.taxMode != TaxMode.none && !showIgst)
                       totalsRow(invoiceTaxLabel(invoice),
                           '$currencySymbol ${invoice.tax.toStringAsFixed(2)}'),
@@ -568,6 +575,8 @@ pw.MultiPage buildGridClassicTemplate(
                         sectionTitleFontSize: 8 * bankUpiScale,
                         upiIdFontSize: 7 * bankUpiScale,
                         upiAmountFontSize: 7 * bankUpiScale,
+                        qrSize: 90 * bankUpiBoxScale,
+                        sectionPadding: 8 * bankUpiBoxScale,
                       ),
                       signatureImage != null
                           ? buildSignatureWidget(signatureImage, signaturePosition,
@@ -595,6 +604,8 @@ pw.MultiPage buildGridClassicTemplate(
                         sectionTitleFontSize: 8 * bankUpiScale,
                         upiIdFontSize: 7 * bankUpiScale,
                         upiAmountFontSize: 7 * bankUpiScale,
+                        qrSize: 90 * bankUpiBoxScale,
+                        sectionPadding: 8 * bankUpiBoxScale,
                       ),
                     ],
             ),

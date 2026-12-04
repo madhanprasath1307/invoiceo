@@ -5856,4 +5856,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String createInvoicePaymentReceivedLine(String received, String balance) {
     return 'Received $received · Balance due $balance';
   }
+
+  @override
+  String csvRowDuplicateInFileMessage(int n, int first) {
+    return 'Row $n: same as row $first in this file — skipped';
+  }
+
+  @override
+  String csvRowValueTooLargeMessage(int n, String column, String value) {
+    return 'Row $n: $column \"$value\" is too large — skipped';
+  }
 }

@@ -195,9 +195,10 @@ List<ReceiptLine> buildReceiptLines(
   hr();
 
   // ── Totals ──
+  // Subtotal is always shown, so the bill adds up line by line to the total.
+  two('Subtotal:', '$currency ${invoice.grossSubtotal.toStringAsFixed(2)}');
   if (invoice.totalDiscount > 0) {
-    two('Subtotal:', '$currency ${invoice.grossSubtotal.toStringAsFixed(2)}');
-    two('Discount:', '-$currency ${invoice.totalDiscount.toStringAsFixed(2)}');
+    two('Discount:', '-$currency ${invoice.taxableDiscount.toStringAsFixed(2)}');
   }
   if (invoice.taxMode != TaxMode.none) {
     two(invoiceTaxLabel(invoice), '$currency ${invoice.tax.toStringAsFixed(2)}');

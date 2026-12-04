@@ -1178,7 +1178,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         ? const TextInputType.numberWithOptions(decimal: true)
                         : TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                     onSubmitted: (_) => addInvoiceProductImpl(),
                   ),
@@ -1206,7 +1206,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -1230,7 +1230,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                   ],
                   onSubmitted: (_) => addInvoiceProductImpl(),
                 ),
@@ -1252,7 +1252,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -1877,7 +1877,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         ? const TextInputType.numberWithOptions(decimal: true)
                         : TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -1904,7 +1904,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -1928,7 +1928,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                   ],
                 ),
                 if (_columnsConfig.extraCost) ...[
@@ -1949,7 +1949,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -2178,7 +2178,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                   ],
                   onChanged: (_) {
                     if (priceError != null) setDialogState(() => priceError = null);
@@ -2205,7 +2205,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         ? const TextInputType.numberWithOptions(decimal: true)
                         : TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -2231,7 +2231,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   ),
                   keyboardType: TextInputType.number,
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -2255,7 +2255,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -2274,7 +2274,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
                     ],
                   ),
                   CheckboxListTile(
@@ -2386,12 +2386,16 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     });
   }
 
-  /// Picks the product for [text] from [results]: an exact match on the code
-  /// (HSN), name or alias wins over a partial match, so a scanned code such
-  /// as `1001` is not taken for `10010` just because it sorts first.
+  /// Picks the product for [text] from [results]: an exact match on the SKU,
+  /// code (HSN), name or alias wins over a partial match, so a scanned code
+  /// such as `1001` is not taken for `10010` just because it sorts first.
   Product? _bestProductMatch(List<Product> results, String text) {
     if (results.isEmpty) return null;
     final t = text.trim().toLowerCase();
+    for (final p in results) {
+      final sku = (_productMetadata[p.id]?.skuCode ?? '').trim().toLowerCase();
+      if (sku.isNotEmpty && sku == t) return p;
+    }
     for (final p in results) {
       if (p.hsncode.trim().toLowerCase() == t) return p;
     }
@@ -3199,7 +3203,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     final costs = <AdditionalCost>[];
     for (final row in _additionalCostControllers) {
       final label = row.label.text.trim();
-      final amount = double.tryParse(row.amount.text) ?? 0.0;
+      final parsed = double.tryParse(row.amount.text) ?? 0.0;
+      final amount = parsed.isFinite ? parsed : 0.0;
       if (label.isNotEmpty && amount != 0) {
         costs.add(AdditionalCost(label: label, amount: amount));
       }
@@ -3341,6 +3346,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                       decimal: true, signed: true),
+                              // Charges can be negative (a deduction); same 10-digit cap.
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(RegExp(r'[0-9.\-]')),
+                                AppFormatters.amountInputCap,
+                              ],
                               decoration: InputDecoration(
                                 labelText: AppLocalizations.of(context)!.labelAmount,
                                 prefixText: '$_currencySymbol ',
@@ -3439,6 +3449,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       ),
       minLines: 1,
       maxLines: 3,
+      maxLength: DefaultValues.lineDescriptionLength,
       keyboardType: TextInputType.multiline,
       textCapitalization: TextCapitalization.sentences,
     );
@@ -4232,7 +4243,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     );
     final subtotal = totals.subtotal;
     final grossSubtotal = totals.grossSubtotal;
-    final totalDiscount = totals.totalDiscount;
+    final totalDiscount = totals.taxableDiscount;
     final tax = totals.tax;
     final invoiceDiscountAmount = totals.invoiceDiscountAmount;
     final total = totals.total;
@@ -5593,7 +5604,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               left: 0,
               right: 0,
               bottom: 68,
-              child: _productDropdownListV2(),
+              // Part of the search field's tap region, so a slow or long
+              // click on a row does not first unfocus the field and close
+              // the list before the click lands.
+              child: TextFieldTapRegion(child: _productDropdownListV2()),
             ),
         ],
       ),

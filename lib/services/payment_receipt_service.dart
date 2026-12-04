@@ -26,7 +26,8 @@ class PaymentReceiptService {
       final pdf = await generatePDF(invoice, payment);
       await Printing.layoutPdf(
         onLayout: (_) async => pdf.save(),
-        name: '${payment.receiptNumber}.pdf',
+        // A custom bill number can hold characters a file name cannot.
+        name: '${payment.receiptNumber.replaceAll(RegExp(r'[\\/:*?"<>|]'), '-')}.pdf',
       );
     } catch (e) {
       if (context.mounted) {
@@ -187,8 +188,15 @@ class PaymentReceiptService {
                   pw.SizedBox(height: 4),
                   _metaRow(
                       'Invoice #',
-                      formatInvoiceNumberForDisplay(
-                          invoice.invoiceNumber ?? invoice.id, showLeadingZeros)),
+                      // The number printed on the bill: its custom number
+                      // when it shows one.
+                      (invoice.hideInvoiceNumber &&
+                              (invoice.customInvoiceNumber?.trim().isNotEmpty ??
+                                  false))
+                          ? invoice.customInvoiceNumber!.trim()
+                          : formatInvoiceNumberForDisplay(
+                              invoice.invoiceNumber ?? invoice.id,
+                              showLeadingZeros)),
                 ],
               ),
               pw.Column(

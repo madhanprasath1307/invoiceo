@@ -25,6 +25,9 @@ export 'package:invoiceo/models/report_models.dart';
 
 class _InvRow {
   final String id;
+  // The per-type number printed on the bill; null on legacy rows.
+  final String? invoiceNumber;
+  String get number => invoiceNumber ?? id;
   final String customerKey;
   final String customerName;
   final String date;
@@ -45,6 +48,7 @@ class _InvRow {
 
   const _InvRow({
     required this.id,
+    this.invoiceNumber,
     required this.customerKey,
     required this.customerName,
     required this.date,
@@ -168,6 +172,7 @@ class ReportService {
       'invoices',
       columns: [
         'id',
+        'invoice_number',
         'type',
         'customer_id',
         'customer_name',
@@ -264,6 +269,7 @@ class ReportService {
 
       return _InvRow(
         id: id,
+        invoiceNumber: inv['invoice_number'] as String?,
         customerKey: CustomerIdentity.key(
           id: inv['customer_id'] as String?,
           name: inv['customer_name'] as String?,
@@ -597,6 +603,7 @@ class ReportService {
           InvoiceCalculator.daysOverdue(dueDate: dueDate, asOf: now);
       result.add(AgedReceivable(
         invoiceId: r.id,
+        number: r.invoiceNumber,
         customerName: r.customerName,
         outstanding: r.outstanding,
         daysOverdue: daysOverdue,
@@ -934,7 +941,7 @@ class ReportService {
             date: invoice.date,
             order: 0,
             type: 'Invoice',
-            reference: invoice.id,
+            reference: invoice.number,
             description: 'Invoice raised',
             debit: invoice.total,
             credit: 0,
@@ -964,10 +971,10 @@ class ReportService {
             date: date,
             order: 1,
             type: 'Payment',
-            reference: payment['receipt_number'] as String? ?? invoice.id,
+            reference: payment['receipt_number'] as String? ?? invoice.number,
             description: method == null || method.isEmpty
-                ? 'Payment for ${invoice.id}'
-                : 'Payment for ${invoice.id} ($method)',
+                ? 'Payment for ${invoice.number}'
+                : 'Payment for ${invoice.number} ($method)',
             debit: 0,
             credit: amount,
           ));
@@ -1457,7 +1464,7 @@ class ReportService {
       ['Invoice ID', 'Customer', 'Outstanding', 'Days Overdue'],
       for (final r in list)
         [
-          r.invoiceId,
+          r.displayNumber,
           r.customerName,
           r.outstanding.toStringAsFixed(2),
           r.hasNoDueDate ? '' : r.daysOverdue,
@@ -1572,6 +1579,7 @@ class ReportService {
 
       return InvoiceStatusRow(
         id: r.id,
+        number: r.invoiceNumber,
         date: r.date,
         dueDate: r.dueDate,
         customerName: r.customerName,
@@ -1606,7 +1614,7 @@ class ReportService {
       for (final r in list)
         [
           r.date,
-          r.id,
+          r.displayNumber,
           r.customerName,
           r.total.toStringAsFixed(2),
           r.paid.toStringAsFixed(2),
@@ -2003,7 +2011,7 @@ class ReportService {
               for (final r in detail)
                 [
                   r.customerName,
-                  r.invoiceId,
+                  r.displayNumber,
                   money(r.outstanding),
                   r.hasNoDueDate ? '-' : '${r.daysOverdue}',
                 ],
@@ -2398,7 +2406,7 @@ class ReportService {
                 [
                   '${i + 1}',
                   fmtDate(list[i].date),
-                  list[i].id,
+                  list[i].displayNumber,
                   list[i].customerName,
                   money(list[i].total),
                   money(list[i].paid),

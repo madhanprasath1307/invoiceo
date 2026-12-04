@@ -142,4 +142,66 @@ void main() {
     await check('58_detailed_peritem', _inv(tax: TaxMode.perItem, discount: true),
         _settings(PageSize.thermal58), layout: 'detailed');
   });
+
+  // Plain-text table layout used to keep only the last 6 / 7 characters of
+  // the rate and total: 1250.00 printed as 250.00, 12500.00 as 2500.00.
+  Invoice bigInv(double price, double qty) => Invoice(
+        id: '9', invoiceNumber: '9',
+        customer: Customer(id: 'c', name: 'Madhan', email: '', phone: '',
+            address: '', gstin: ''),
+        items: [InvoiceItem(product: _p('b', 'Steel Almirah', price), quantity: qty)],
+        date: DateTime(2026, 12, 4), type: 'Invoice',
+        taxRate: 0, taxMode: TaxMode.perItem,
+        currencyCode: 'INR', currencySymbol: 'Rs.',
+      );
+
+  Future<String> receiptText(Invoice inv, PageSize ps) async {
+    await DatabaseHelper().switchToFile('golden_${n++}.db');
+    await BackendServices.settings
+        .setSetting(SettingKey.thermalItemLayout, 'table');
+    final bytes =
+        await ThermalPrinterService.buildReceiptBytesFor(inv, _settings(ps), 0);
+    return String.fromCharCodes(bytes);
+  }
+
+  for (final ps in [PageSize.thermal58, PageSize.thermal80]) {
+    test('${ps.name}: long rate and total print in full', () async {
+      // 58mm with a tax column has no room left for the name, so that one
+      // prints in the detailed layout; either way no digit is lost.
+      final text = await receiptText(bigInv(1250, 10), ps);
+      expect(text, contains('1250.00'));
+      expect(text, contains('12500.00'));
+      expect(text, isNot(contains(' 250.00')));
+      expect(text, isNot(contains(' 2500.00')));
+    });
+  }
+
+  test('58mm: amounts too long for the table switch to the detailed layout',
+      () async {
+    final text = await receiptText(bigInv(123456789, 10), PageSize.thermal58);
+    expect(text, contains('Rate:123456789.00'));
+    expect(text, contains('1234567890.00'));
+  });
+
+  test('80mm: line numbers past 99 and long quantities print in full',
+      () async {
+    final inv = Invoice(
+      id: '8', invoiceNumber: '8',
+      customer: Customer(id: 'c', name: 'Madhan', email: '', phone: '',
+          address: '', gstin: ''),
+      items: [
+        for (var i = 0; i < 101; i++)
+          InvoiceItem(product: _p('i$i', 'Item $i', 10, tax: 0), quantity: 1),
+        InvoiceItem(product: _p('k', 'Rice', 50, tax: 0), quantity: 12.25),
+      ],
+      date: DateTime(2026, 12, 4), type: 'Invoice',
+      taxRate: 0, taxMode: TaxMode.none,
+      currencyCode: 'INR', currencySymbol: 'Rs.',
+    );
+    final text = await receiptText(inv, PageSize.thermal80);
+    expect(text, contains('100 Item 99'));
+    expect(text, contains('101 Item 100'));
+    expect(text, contains('12.25'));
+  });
 }
+

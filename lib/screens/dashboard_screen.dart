@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:invoiceo/screens/auth/change_password_screen.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/services.dart'
+    show FilteringTextInputFormatter, LogicalKeyboardKey;
 import 'package:invoiceo/l10n/app_localizations.dart';
 import 'package:invoiceo/widgets/auto_backup_warning_banner.dart';
 import 'package:invoiceo/widgets/discovery_banner.dart';
@@ -3050,6 +3051,10 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           child: TextField(
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              AppFormatters.amountInputCap,
+            ],
             autofocus: true,
             decoration: InputDecoration(
               labelText: l10n.dashboardNewStockQuantityLabel,
@@ -3928,6 +3933,9 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                       gridData: FlGridData(
                         show: true,
                         drawVerticalLine: false,
+                        // Without an interval the chart picks its own grid
+                        // step and froze on a huge amount: 4 lines, always.
+                        horizontalInterval: maxY > 0 ? maxY / 4 : null,
                         getDrawingHorizontalLine: (_) => FlLine(
                             color: Colors.grey.withValues(alpha: 0.12),
                             strokeWidth: 1),

@@ -72,6 +72,17 @@ class InvoiceTotals {
 
   double get preDiscountTotal => subtotal + tax + additionalCostsTotal;
 
+  /// The line discounts on the same before-tax basis as [grossSubtotal] and
+  /// [subtotal], so Subtotal - Discount + Tax adds up to the Total even for
+  /// tax-inclusive prices. [totalDiscount] is the discount as typed, which
+  /// still holds the tax on a tax-inclusive line. Display only: taken from
+  /// the two figures as printed (to paise), so the printed rows add up.
+  double get taxableDiscount => totalDiscount > 0
+      ? (_paise(grossSubtotal) - _paise(subtotal)) / 100
+      : 0.0;
+
+  static int _paise(double amount) => (amount * 100).round();
+
   double get total =>
       (preDiscountTotal - invoiceDiscountAmount).clamp(0.0, double.infinity);
 }

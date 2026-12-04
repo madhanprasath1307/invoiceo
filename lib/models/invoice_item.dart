@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:invoiceo/models/product.dart';
@@ -46,9 +47,22 @@ class InvoiceItem {
   /// rendered when the "Show Product Description" setting is on. Kept out of
   /// [effectiveDescription] so the edit field is never seeded from the
   /// product.
-  String get printedDescription => effectiveDescription.isNotEmpty
-      ? effectiveDescription
-      : product.description.trim();
+  String get printedDescription {
+    final text = effectiveDescription.isNotEmpty
+        ? effectiveDescription
+        : product.description.trim();
+    // Same cap as the input field (counted the same way, by character), for
+    // lines saved before it existed: an item row cannot split across PDF
+    // pages.
+    final chars = text.characters;
+    return chars.length > _maxPrintedDescription
+        ? chars.take(_maxPrintedDescription).toString()
+        : text;
+  }
+
+  /// Same as DefaultValues.lineDescriptionLength (the input field's limit);
+  /// kept here so this model stays free of Flutter.
+  static const _maxPrintedDescription = 1000;
 
   InvoiceLineAmount get _amounts => InvoiceTotalsCalculator.line(
         price: effectivePrice,

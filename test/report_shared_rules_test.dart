@@ -60,14 +60,24 @@ void main() {
   });
 
   group('PaymentReceiptNumbers', () {
-    test('uses the highest existing suffix', () {
+    test('uses the highest existing suffix with the same prefix', () {
       expect(
         PaymentReceiptNumbers.nextReceiptNumber(
-          invoiceId: 'INV-7',
-          existingReceiptNumbers: ['INV-7-R1', 'INV-7-R9', 'bad'],
+          prefix: 'INV-7',
+          existingReceiptNumbers: ['INV-7-R1', 'INV-7-R9', 'INV-70-R50', 'bad', null],
         ),
         'INV-7-R10',
       );
+    });
+
+    test('a bill keeps the prefix of its latest receipt, else its number', () {
+      expect(
+          PaymentReceiptNumbers.receiptPrefix(
+              billLabel: '00000001', billReceiptNumbers: ['00000002-R1', '00000002-R2']),
+          '00000002');
+      expect(
+          PaymentReceiptNumbers.receiptPrefix(billLabel: '00000001', billReceiptNumbers: []),
+          '00000001');
     });
   });
 

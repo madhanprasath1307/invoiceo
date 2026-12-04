@@ -410,13 +410,28 @@ class ThermalPrinterService {
 
     // Table layout: compact column widths, tight enough to still fit on
     // 58mm (31 chars) while leaving extra room for the name on 80mm.
-    const slW = 2, qtyW = 4, rateW = 6, gstW = 4, totalW = 7;
+    // Every column widens to its longest value on the receipt: the pad
+    // helpers cut what does not fit, so a narrow column would silently drop
+    // digits (1250.00 printed as 250.00, line 100 as 10, qty 12.25 as 12.2).
+    final itemLines = lines.where((l) => l.kind == ReceiptLineKind.item);
+    int widest(Iterable<String> values, int min) =>
+        values.fold(min, (m, s) => s.length > m ? s.length : m);
+    final slW = widest(itemLines.map((l) => l.sl), 2);
+    final qtyW = widest(itemLines.map((l) => l.qty), 4);
+    final gstW = widest(itemLines.map((l) => l.gst ?? ''), 4);
+    final rateW = widest(itemLines.map((l) => l.rate), 6);
+    final totalW = widest(itemLines.map((l) => l.total), 7);
+    int nameRoom(bool showTax) =>
+        width - slW - qtyW - rateW - (showTax ? gstW : 0) - totalW -
+        (showTax ? 5 : 4);
+    // Amounts so long that the name has no room: print this receipt in the
+    // detailed layout (name on its own line) instead.
+    final anyTax = itemLines.any((l) => l.gst != null) ||
+        lines.any((l) => l.kind == ReceiptLineKind.itemHeader && l.showTax);
+    final tableFits = nameRoom(anyTax) >= 3;
     String singleLineRow(bool showTax, String sl, String name, String qty,
         String rate, String? gst, String total) {
-      final gaps = showTax ? 5 : 4;
-      final nameW =
-          (width - slW - qtyW - rateW - (showTax ? gstW : 0) - totalW - gaps)
-              .clamp(1, 999);
+      final nameW = nameRoom(showTax).clamp(1, 999);
       final parts = <String>[
         padRight(sl, slW),
         padRight(name, nameW),
@@ -440,7 +455,7 @@ class ThermalPrinterService {
         case ReceiptLineKind.hr:
           bytes += generator.hr();
         case ReceiptLineKind.itemHeader:
-          if (l.tableLayout) {
+          if (l.tableLayout && tableFits) {
             line(
                 singleLineRow(l.showTax, 'Sl', 'Description', 'Qty', 'Rate',
                     l.showTax ? 'GST%' : null, 'Total'),
@@ -449,7 +464,7 @@ class ThermalPrinterService {
             twoCol('# Item', 'Total', bold: true);
           }
         case ReceiptLineKind.item:
-          if (l.tableLayout) {
+          if (l.tableLayout && tableFits) {
             line(singleLineRow(
                 l.gst != null, l.sl, l.text, l.qty, l.rate, l.gst, l.total));
           } else {

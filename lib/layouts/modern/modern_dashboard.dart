@@ -1497,7 +1497,7 @@ class _StockDialogState extends State<_StockDialog> {
             controller: _controller,
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap],
             decoration: InputDecoration(
                 labelText: l10n.modernDashNewStockLabel,
                 border: const OutlineInputBorder()),

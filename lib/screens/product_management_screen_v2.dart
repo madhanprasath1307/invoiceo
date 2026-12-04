@@ -797,10 +797,10 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       inputFormatters: isCount
           ? [FilteringTextInputFormatter.digitsOnly]
           : isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'))]
+          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$')), AppFormatters.amountInputCap]
           : isStock
               // Stock can be a decimal (12.5 kg).
-              ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
+              ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap]
               : isTaxRate
                   ? [FilteringTextInputFormatter.digitsOnly]
                   : null,
@@ -1179,6 +1179,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         ),
       ));
 
+      // Product name (lower case) -> the CSV row that first used it, so a
+      // product repeated in the same file is imported once.
+      final seenInFile = <String, int>{};
       for (int i = 0; i < dataRows.length; i++) {
         final row = dataRows[i];
         progress.value = i + 1;
@@ -1189,11 +1192,39 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           errors.add(l10n.customerMgmtRowMissingNameMessage(i + 2));
           continue;
         }
-        final price = double.tryParse(priceStr);
-        if (price == null || price < 0) {
+        final firstRow = seenInFile[name.toLowerCase()];
+        if (firstRow != null) {
+          errors.add(l10n.csvRowDuplicateInFileMessage(i + 2, firstRow));
+          continue;
+        }
+        final existing = await ref.read(productRepositoryProvider).findDuplicateByName(name);
+        // A blank price on a saved product keeps its saved price.
+        final price = priceStr.isEmpty && existing != null
+            ? existing.price
+            : double.tryParse(priceStr);
+        if (price == null || !price.isFinite || price < 0) {
           errors.add(l10n.productMgmtRowInvalidPriceMessage(i + 2, priceStr));
           continue;
         }
+        // Same 10-digit limit as the input fields: a huge value used to
+        // freeze the charts.
+        final tooLarge = const [
+          'price',
+          'purchase_price',
+          'default_discount',
+          'stock',
+          'low_stock_limit',
+        ].where((c) {
+          final v = double.tryParse(getField(row, c));
+          return v != null && (!v.isFinite || v.abs() >= 1e10);
+        }).firstOrNull;
+        if (tooLarge != null) {
+          errors.add(l10n.csvRowValueTooLargeMessage(
+              i + 2, tooLarge, getField(row, tooLarge)));
+          continue;
+        }
+        // Only a row that passed every check claims the name.
+        seenInFile[name.toLowerCase()] = i + 2;
 
         final taxStr = getField(row, 'tax_rate');
         final stockStr = getField(row, 'stock');
@@ -1225,10 +1256,10 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         final discount = discountStr.isEmpty ? 0.0 : (double.tryParse(discountStr) ?? 0.0);
         final purchasePrice = purchasePriceStr.isEmpty ? 0.0 : (double.tryParse(purchasePriceStr) ?? 0.0);
 
-        final existing = await ref.read(productRepositoryProvider).findDuplicateByName(name);
-        // Overwrite: a column the CSV does not have keeps the saved value
-        // (instead of wiping it to blank or 0).
-        bool keep(String col) => existing != null && !headers.contains(col);
+        // Overwrite: a column the CSV does not have, or a blank cell, keeps
+        // the saved value (instead of wiping it to blank or 0). To clear a
+        // field, edit the product in the app.
+        bool keep(String col) => existing != null && getField(row, col).isEmpty;
         final product = Product(
           id: existing?.id ?? const Uuid().v4(),
           name: name,
@@ -1259,8 +1290,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                   ?.clamp(0, 1000000),
         );
 
-        // The saved details (batch, expiry...) only when a column is missing.
-        final savedMeta = existing != null && _csvMetadataHeaders.any((c) => !headers.contains(c))
+        // The saved details (batch, expiry...) when a column is missing or a
+        // cell is blank.
+        final savedMeta = existing != null && _csvMetadataHeaders.any((c) => getField(row, c).isEmpty)
             ? await ref.read(productRepositoryProvider).getProductMetadata(existing.id)
             : null;
         String? metaField(String col, String? saved) =>
@@ -5312,10 +5344,10 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       inputFormatters: isCount
           ? [FilteringTextInputFormatter.digitsOnly]
           : isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'))]
+          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$')), AppFormatters.amountInputCap]
           : isStock
               // Stock can be a decimal (12.5 kg).
-              ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
+              ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap]
               : isTaxRate
                   ? [FilteringTextInputFormatter.digitsOnly]
                   : null,

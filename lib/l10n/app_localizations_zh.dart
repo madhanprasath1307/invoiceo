@@ -5622,4 +5622,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String createInvoicePaymentReceivedLine(String received, String balance) {
     return 'Received $received · Balance due $balance';
   }
+
+  @override
+  String csvRowDuplicateInFileMessage(int n, int first) {
+    return '第 $n 行：与本文件第 $first 行重复 — 已跳过';
+  }
+
+  @override
+  String csvRowValueTooLargeMessage(int n, String column, String value) {
+    return '第 $n 行：$column“$value”过大 — 已跳过';
+  }
 }

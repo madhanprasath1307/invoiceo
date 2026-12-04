@@ -1672,7 +1672,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          horizontalInterval: maxY == 0 ? 25 : maxY / 4,
+          // Four steps over the whole range, losses included. Without an
+          // interval on the left titles the chart picks its own step and
+          // froze on a huge amount.
+          horizontalInterval: ((maxY == 0 ? 100 : maxY) - minY) / 4,
           getDrawingHorizontalLine: (_) => FlLine(
             color: Theme.of(context).colorScheme.outlineVariant,
             strokeWidth: 1,
@@ -1688,6 +1691,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 56,
+              interval: ((maxY == 0 ? 100 : maxY) - minY) / 4,
               getTitlesWidget: (value, _) => Text(
                 _abbreviateNum(value),
                 style: TextStyle(
@@ -2069,7 +2073,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
                   overflow: TextOverflow.ellipsis)),
           Expanded(
               flex: 3,
-              child: Text(r.invoiceId,
+              child: Text(r.displayNumber,
                   style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -4449,7 +4453,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 3,
-              child: Text(r.id,
+              child: Text(r.displayNumber,
                   style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,

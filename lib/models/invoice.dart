@@ -106,6 +106,20 @@ class Invoice {
 
   double get totalDiscount => _totals.totalDiscount;
 
+  /// Line discounts before tax: the figure to print under Subtotal.
+  double get taxableDiscount => _totals.taxableDiscount;
+
+  /// The tax charged on [item] on this invoice. In global mode this is the
+  /// invoice rate on the line's before-tax amount (tax backed out of a
+  /// tax-inclusive price at the invoice rate), so the per-item tax columns
+  /// add up to [tax].
+  double itemTax(InvoiceItem item) {
+    if (taxMode == TaxMode.none) return 0.0;
+    final line = item._amountsForInvoice(
+        taxMode: taxMode, globalTaxRatePercent: taxRate * 100);
+    return taxMode == TaxMode.global ? line.lineTotal * taxRate : line.itemTax;
+  }
+
   double get tax => _totals.tax;
 
   double get additionalCostsTotal =>

@@ -118,7 +118,7 @@ class NewInvoicePaymentSection extends StatelessWidget {
             key: const ValueKey('newInvoicePaymentAmount'),
             controller: amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), AppFormatters.amountInputCap],
             decoration: deco(l10n.createInvoicePaymentAmountLabel, error: errorText, prefix: '$currencySymbol '),
             onChanged: (_) => onAmountChanged(),
           ),

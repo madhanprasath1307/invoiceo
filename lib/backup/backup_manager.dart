@@ -128,6 +128,7 @@ class BackupManager {
     backupData['_metadata'] = {
       'created_at': DateTime.now().toIso8601String(),
       'version': '1.0',
+      'db_version': DatabaseHelper().dbVersion,
       'app_name': AppConfig.name,
       'backup_type': 'json_export',
       'record_count': backupData.length - 1,
@@ -164,6 +165,16 @@ class BackupManager {
         return BackupResult(
           success: false,
           message: 'Unsupported backup format',
+        );
+      }
+
+      // A backup from a newer Invoiceo has tables this version does not
+      // know; opening it here could break the data. Older ones are fine:
+      // they are upgraded on open.
+      if (isDatabase && await _databaseVersion(backupFile) > DatabaseHelper().dbVersion) {
+        return BackupResult(
+          success: false,
+          message: newerBackupMessage,
         );
       }
 
@@ -280,6 +291,20 @@ class BackupManager {
 
     final database = await DatabaseHelper().database;
 
+    // A backup from a newer Invoiceo: refuse it with a clear message instead
+    // of failing half way on a table or column this version does not have.
+    final backupDbVersion = (metadata?['db_version'] as num?)?.toInt() ?? 0;
+    if (backupDbVersion > DatabaseHelper().dbVersion) {
+      throw Exception(newerBackupMessage);
+    }
+    final unknown = await _firstUnknownField(database, backupData);
+    if (unknown != null) {
+      throw Exception(
+          'This backup has data this version of Invoiceo does not know '
+          '($unknown), so nothing was restored. It may come from a newer '
+          'or a different build of Invoiceo.');
+    }
+
     await database.transaction((txn) async {
       // Clear existing data in reverse FK order
       for (final tableName in _restoreTableOrder.reversed) {
@@ -303,6 +328,8 @@ class BackupManager {
       for (final entry in backupData.entries) {
         if (entry.key.startsWith('_')) continue;
         if (_restoreTableOrder.contains(entry.key)) continue;
+        // Android's own locale table: not app data, and missing on desktop.
+        if (entry.key == _androidMetadata) continue;
         final tableData = entry.value as List<dynamic>;
         for (final row in tableData) {
           await txn.insert(
@@ -475,6 +502,45 @@ class BackupManager {
       return false;
     }
   }
+
+  static const _androidMetadata = 'android_metadata';
+
+  static const newerBackupMessage =
+      'This backup was made by a newer version of Invoiceo. '
+      'Update Invoiceo first, then restore it.';
+
+  // The schema version (PRAGMA user_version) stored in a backup file.
+  Future<int> _databaseVersion(File file) async {
+    final tempDb =
+        await openDatabase(file.path, readOnly: true, singleInstance: false);
+    try {
+      return await tempDb.getVersion();
+    } finally {
+      await tempDb.close();
+    }
+  }
+
+  // The first table (or table.column) in a JSON backup that this version's
+  // database does not have, or null when everything fits.
+  Future<String?> _firstUnknownField(
+      Database database, Map<String, dynamic> backupData) async {
+    for (final entry in backupData.entries) {
+      if (entry.key.startsWith('_') || entry.key == _androidMetadata) continue;
+      final info = await database.rawQuery(
+          'PRAGMA table_info(${_quoteIdentifier(entry.key)})');
+      if (info.isEmpty) return entry.key;
+      final columns = info.map((c) => c['name'] as String).toSet();
+      for (final row in entry.value as List<dynamic>) {
+        for (final col in (row as Map<String, dynamic>).keys) {
+          if (!columns.contains(col)) return '${entry.key}.$col';
+        }
+      }
+    }
+    return null;
+  }
+
+  static String _quoteIdentifier(String name) =>
+      '"${name.replaceAll('"', '""')}"';
 
   // Must really be an Invoiceo database: an empty or foreign file would
   // otherwise replace the live data and look like a success.

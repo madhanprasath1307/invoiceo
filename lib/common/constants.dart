@@ -97,6 +97,10 @@ class DefaultValues {
   static const String thankYouNote = "";
   static const LogoPosition logoPosition = LogoPosition.left;
   static const int additionalNotesLength = 1000;
+
+  /// Longest line-item description. An item row cannot split across PDF
+  /// pages, so a much longer one made the PDF fail.
+  static const int lineDescriptionLength = 1000;
 }
 
 class AppShortcuts {

@@ -1621,5 +1621,7 @@
   "createInvoicePaymentAmountRequired": "பெறப்பட்ட தொகையை உள்ளிடவும்",
   "createInvoicePaymentAmountTooHigh": "பகுதி கட்டணத்திற்கு, மொத்தத்தை விடக் குறைவாக உள்ளிடவும். முழுத் தொகைக்கு 'செலுத்தப்பட்டது' என்பதைத் தேர்ந்தெடுக்கவும்.",
   "createInvoicePaymentSaveFailed": "விலைப்பட்டியல் உருவாக்கப்பட்டது, ஆனால் கட்டணத்தைச் சேமிக்க முடியவில்லை: {error}. 'பணம் செலுத்துதல்' மூலம் சேர்க்கவும்.",
-  "createInvoicePaymentReceivedLine": "பெறப்பட்டது {received} · மீதம் {balance}"
+  "createInvoicePaymentReceivedLine": "பெறப்பட்டது {received} · மீதம் {balance}",
+  "csvRowDuplicateInFileMessage": "வரிசை {n}: இந்தக் கோப்பின் வரிசை {first} போலவே உள்ளது — தவிர்க்கப்பட்டது",
+  "csvRowValueTooLargeMessage": "வரிசை {n}: {column} \"{value}\" மிகப் பெரியது — தவிர்க்கப்பட்டது"
 }

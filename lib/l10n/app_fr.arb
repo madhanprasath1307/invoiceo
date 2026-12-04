@@ -1548,5 +1548,7 @@
   "backupEmptySubtitle": "Créez une sauvegarde ci-dessus ou activez la sauvegarde automatique.",
   "backupKindBeforeRestore": "Avant restauration",
   "backupKindJson": "Export JSON",
-  "backupFormatDatabase": "Base de données"
+  "backupFormatDatabase": "Base de données",
+  "csvRowDuplicateInFileMessage": "Ligne {n} : identique à la ligne {first} de ce fichier — ignorée",
+  "csvRowValueTooLargeMessage": "Ligne {n} : {column} « {value} » est trop grand — ignorée"
 }

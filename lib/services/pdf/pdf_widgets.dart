@@ -418,8 +418,12 @@ pw.Widget buildUpiQrSection({
 /// row. Returns the rounded value and the round-off diff (rounded - net),
 /// e.g. net=1234.56 -> (rounded: 1235.0, roundOff: 0.44).
 ({double rounded, double roundOff}) roundNetTotal(double net) {
-  final rounded = net.roundToDouble();
-  return (rounded: rounded, roundOff: rounded - net);
+  // From the total as printed (to paise), so printed Total + Round off is
+  // always the Net Amount; +0.0 so a tiny negative never prints as "-0.00".
+  final shown = double.parse(net.toStringAsFixed(2));
+  final rounded = shown.roundToDouble();
+  final roundOff = ((rounded - shown) * 100).round() / 100 + 0.0;
+  return (rounded: rounded, roundOff: roundOff);
 }
 
 pw.Widget buildEnhancedTotals(
@@ -478,7 +482,7 @@ pw.Widget buildEnhancedTotals(
         if (invoice.totalDiscount > 0)
           pdfTotalRow(
             "Discount",
-            "-$currencySymbol ${invoice.totalDiscount.toStringAsFixed(2)}",
+            "-$currencySymbol ${invoice.taxableDiscount.toStringAsFixed(2)}",
             color: PdfColors.orange800,
             fontSize: rowFontSize,
             horizontalPadding: rowHorizontalPadding,
@@ -1081,27 +1085,27 @@ pw.Widget buildInvoiceTable(Invoice invoice,
             textAlign: centerOnGridClassic),
         if (splitCgstSgst) ...[
           buildTableCell(
-              '${(isGlobalTaxMode ? (invoice.subtotal > 0 ? invoice.tax * (item.total / invoice.subtotal) / 2 : 0.0) : item.taxAmount / 2).toStringAsFixed(2)}\n(${formatTaxRate((isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate) / 2)}%)',
+              '${(invoice.itemTax(item) / 2).toStringAsFixed(2)}\n(${formatTaxRate((isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate) / 2)}%)',
               fontSize: tableFontSize,
               cellPaddingH: cellPaddingH,
               cellPaddingV: cellPaddingV,
               textAlign: centerOnGridClassic),
           buildTableCell(
-              '${(isGlobalTaxMode ? (invoice.subtotal > 0 ? invoice.tax * (item.total / invoice.subtotal) / 2 : 0.0) : item.taxAmount / 2).toStringAsFixed(2)}\n(${formatTaxRate((isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate) / 2)}%)',
+              '${(invoice.itemTax(item) / 2).toStringAsFixed(2)}\n(${formatTaxRate((isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate) / 2)}%)',
               fontSize: tableFontSize,
               cellPaddingH: cellPaddingH,
               cellPaddingV: cellPaddingV,
               textAlign: centerOnGridClassic),
         ] else if (showIgstCol)
           buildTableCell(
-              '${(isGlobalTaxMode ? (invoice.subtotal > 0 ? invoice.tax * (item.total / invoice.subtotal) : 0.0) : item.taxAmount).toStringAsFixed(2)}\n(${formatTaxRate(isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate)}%)',
+              '${invoice.itemTax(item).toStringAsFixed(2)}\n(${formatTaxRate(isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate)}%)',
               fontSize: tableFontSize,
               cellPaddingH: cellPaddingH,
               cellPaddingV: cellPaddingV,
               textAlign: centerOnGridClassic)
         else if (taxColumnOn)
           buildTableCell(
-              '${(isGlobalTaxMode ? (invoice.subtotal > 0 ? invoice.tax * (item.total / invoice.subtotal) : 0.0) : item.taxAmount).toStringAsFixed(2)}\n(${formatTaxRate(isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate)}%)',
+              '${invoice.itemTax(item).toStringAsFixed(2)}\n(${formatTaxRate(isGlobalTaxMode ? globalTaxRatePercent : item.product.tax_rate)}%)',
               fontSize: tableFontSize,
               cellPaddingH: cellPaddingH,
               cellPaddingV: cellPaddingV,

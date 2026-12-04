@@ -106,29 +106,27 @@ class ProductService {
   }) async {
     final db = await dbHelper.database;
     final order = orderASC ? "ASC" : "DESC";
-    final typeFilter = (type != null && type != 'both') ? type : null;
+    final (where, whereArgs) = _pickerWhere(query, type);
+    final exact = query.trim();
+    // An exact SKU, code (HSN), name or alias match comes first, so a
+    // scanned code is never pushed past the page limit by partial matches.
+    final rank = exact.isEmpty
+        ? ''
+        : "CASE WHEN id IN (SELECT product_id FROM product_metadata "
+            "WHERE TRIM(sku_code) = ? COLLATE NOCASE) THEN 0 "
+            "WHEN TRIM(hsncode) = ? COLLATE NOCASE THEN 1 "
+            "WHEN TRIM(name) = ? COLLATE NOCASE "
+            "OR TRIM(alias_name) = ? COLLATE NOCASE THEN 2 ELSE 3 END, ";
 
-    String? where;
-    List<dynamic>? whereArgs;
-    final queryLOwer = query.toLowerCase();
-    if (query.isNotEmpty && typeFilter != null) {
-      where = '(LOWER(name) LIKE ? OR LOWER(alias_name) LIKE ? OR LOWER(description) LIKE ? OR LOWER(hsncode) LIKE ?) AND type = ?';
-      whereArgs = ['%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%', typeFilter];
-    } else if (query.isNotEmpty) {
-      where = 'LOWER(name) LIKE ? OR LOWER(alias_name) LIKE ? OR LOWER(description) LIKE ? OR LOWER(hsncode) LIKE ?';
-      whereArgs = ['%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%'];
-    } else if (typeFilter != null) {
-      where = 'type = ?';
-      whereArgs = [typeFilter];
-    }
-
-    final maps = await db.query(
-      'products',
-      where: where,
-      whereArgs: whereArgs,
-      orderBy: '$orderBy COLLATE NOCASE $order',
-      limit: limit,
-      offset: offset,
+    final maps = await db.rawQuery(
+      'SELECT * FROM products${where == null ? '' : ' WHERE $where'} '
+      'ORDER BY $rank$orderBy COLLATE NOCASE $order LIMIT ? OFFSET ?',
+      [
+        ...whereArgs,
+        if (exact.isNotEmpty) ...List.filled(4, exact),
+        limit,
+        offset,
+      ],
     );
 
     return maps.map((map) => Product.fromMap(map)).toList();
@@ -136,26 +134,39 @@ class ProductService {
 
   static Future<int> getProductCount([String query = '', String? type]) async {
     final db = await dbHelper.database;
-    final typeFilter = (type != null && type != 'both') ? type : null;
-    final queryLOwer = query.toLowerCase();
-    if (query.isNotEmpty && typeFilter != null) {
-      return Sqflite.firstIntValue(await db.rawQuery(
-        "SELECT COUNT(*) FROM products WHERE (LOWER(name) LIKE ? OR LOWER(alias_name) LIKE ? OR LOWER(description) LIKE ? OR LOWER(hsncode) LIKE ?) AND type = ?",
-        ['%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%', typeFilter],
-      ))!;
-    } else if (query.isNotEmpty) {
-      return Sqflite.firstIntValue(await db.rawQuery(
-        "SELECT COUNT(*) FROM products WHERE LOWER(name) LIKE ? OR LOWER(alias_name) LIKE ? OR LOWER(description) LIKE ? OR LOWER(hsncode) LIKE ?",
-        ['%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%', '%$queryLOwer%'],
-      ))!;
-    } else if (typeFilter != null) {
-      return Sqflite.firstIntValue(await db.rawQuery(
-        "SELECT COUNT(*) FROM products WHERE type = ?",
-        [typeFilter],
-      ))!;
+    final (where, whereArgs) = _pickerWhere(query, type);
+    return Sqflite.firstIntValue(await db.rawQuery(
+      'SELECT COUNT(*) FROM products${where == null ? '' : ' WHERE $where'}',
+      whereArgs,
+    ))!;
+  }
+
+  /// WHERE clause for the billing product search (and barcode scans):
+  /// name, alias, description, HSN or SKU contains [query]. % and _ in the
+  /// query are plain text. Plain LIKE (no LOWER on either side) so names in
+  /// any script match as typed; it already ignores case for A-Z.
+  static (String?, List<Object?>) _pickerWhere(String query, String? type) {
+    final parts = <String>[];
+    final args = <Object?>[];
+    final trimmed = query.trim();
+    if (trimmed.isNotEmpty) {
+      final q = trimmed
+          .replaceAll(r'\', r'\\')
+          .replaceAll('%', r'\%')
+          .replaceAll('_', r'\_');
+      parts.add(r"(name LIKE ? ESCAPE '\' "
+          r"OR alias_name LIKE ? ESCAPE '\' "
+          r"OR description LIKE ? ESCAPE '\' "
+          r"OR hsncode LIKE ? ESCAPE '\' "
+          r"OR id IN (SELECT product_id FROM product_metadata "
+          r"WHERE sku_code LIKE ? ESCAPE '\'))");
+      args.addAll(List.filled(5, '%$q%'));
     }
-    return Sqflite.firstIntValue(
-        await db.rawQuery("SELECT COUNT(*) FROM products"))!;
+    if (type != null && type != 'both') {
+      parts.add('type = ?');
+      args.add(type);
+    }
+    return parts.isEmpty ? (null, args) : (parts.join(' AND '), args);
   }
 
   // ─────────────────────────────────────────────

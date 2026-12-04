@@ -111,6 +111,10 @@ class StatusBreakdown {
 
 class AgedReceivable {
   final String invoiceId;
+  // The per-type number printed on the bill; null on legacy rows.
+  final String? number;
+  /// What to show and export: the bill's number, else the id.
+  String get displayNumber => number ?? invoiceId;
   final String customerName;
   final double outstanding;
   final int daysOverdue;
@@ -118,6 +122,7 @@ class AgedReceivable {
 
   const AgedReceivable({
     required this.invoiceId,
+    this.number,
     required this.customerName,
     required this.outstanding,
     required this.daysOverdue,
@@ -326,6 +331,10 @@ class QuotationStats {
 
 class InvoiceStatusRow {
   final String id;
+  // The per-type number printed on the bill; null on legacy rows.
+  final String? number;
+  /// What to show and export: the bill's number, else the id.
+  String get displayNumber => number ?? id;
   final String date;
   final String? dueDate;
   final String customerName;
@@ -339,6 +348,7 @@ class InvoiceStatusRow {
 
   const InvoiceStatusRow({
     required this.id,
+    this.number,
     required this.date,
     this.dueDate,
     required this.customerName,

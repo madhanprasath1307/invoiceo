@@ -1548,5 +1548,7 @@
   "backupEmptySubtitle": "Crea una copia arriba o activa la copia automática.",
   "backupKindBeforeRestore": "Antes de restaurar",
   "backupKindJson": "Exportación JSON",
-  "backupFormatDatabase": "Base de datos"
+  "backupFormatDatabase": "Base de datos",
+  "csvRowDuplicateInFileMessage": "Fila {n}: igual que la fila {first} de este archivo — omitida",
+  "csvRowValueTooLargeMessage": "Fila {n}: {column} \"{value}\" es demasiado grande — omitida"
 }

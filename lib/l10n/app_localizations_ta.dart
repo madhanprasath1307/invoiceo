@@ -6004,4 +6004,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String createInvoicePaymentReceivedLine(String received, String balance) {
     return 'பெறப்பட்டது $received · மீதம் $balance';
   }
+
+  @override
+  String csvRowDuplicateInFileMessage(int n, int first) {
+    return 'வரிசை $n: இந்தக் கோப்பின் வரிசை $first போலவே உள்ளது — தவிர்க்கப்பட்டது';
+  }
+
+  @override
+  String csvRowValueTooLargeMessage(int n, String column, String value) {
+    return 'வரிசை $n: $column \"$value\" மிகப் பெரியது — தவிர்க்கப்பட்டது';
+  }
 }

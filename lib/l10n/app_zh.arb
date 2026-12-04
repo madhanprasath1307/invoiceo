@@ -1548,5 +1548,7 @@
   "backupEmptySubtitle": "请在上方创建备份，或开启自动备份。",
   "backupKindBeforeRestore": "恢复前",
   "backupKindJson": "JSON 导出",
-  "backupFormatDatabase": "数据库"
+  "backupFormatDatabase": "数据库",
+  "csvRowDuplicateInFileMessage": "第 {n} 行：与本文件第 {first} 行重复 — 已跳过",
+  "csvRowValueTooLargeMessage": "第 {n} 行：{column}“{value}”过大 — 已跳过"
 }
