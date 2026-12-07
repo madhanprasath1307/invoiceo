@@ -395,13 +395,13 @@ def header(active, home=False, base=False, lang='en'):
 
 
 def announce_bar(lang='en'):
-    """The strip above the header: Multi-PC and cloud sync as customization work. It opens the
-    Google Form in config.js (forms.multipc); with no link there the bar is hidden. A visitor can
-    close it (site.js remembers that in the browser)."""
+    """The strip above the header: Multi-PC billing with local or cloud sync, as customization work.
+    It opens the Google Form in config.js (forms.multipc); with no link there the bar is hidden.
+    A visitor can close it (site.js remembers that in the browser)."""
     A = TEXT[lang]['header']['words']['announce']
     return (f'<div class="announce" data-announce data-block>'
-            f'<a class="announce-pill" data-href="forms.multipc" data-hide-empty target="_blank" rel="noopener">'
-            f'{icon("layers")}<span class="announce-text">{A["text"]}</span>'
+            f'<a class="announce-link" data-href="forms.multipc" data-hide-empty target="_blank" rel="noopener">'
+            f'<span class="announce-tag">{A["tag"]}</span><span class="announce-text">{A["text"]}</span>'
             f'<span class="announce-cta">{A["cta"]}{icon("arrow")}</span></a>'
             f'<button class="announce-x" type="button" data-announce-close aria-label="{A["close"]}">{icon("x")}</button></div>')
 
