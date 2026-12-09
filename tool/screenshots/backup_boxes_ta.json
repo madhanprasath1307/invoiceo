@@ -28,7 +28,7 @@
   },
   "backup-warning": {
     "banner": [214,70,1051,60],
-    "open_settings": [1008,77,243,47]
+    "open_settings": [949,77,302,47]
   },
   "backup-restored": {
     "dialog": [196,291,888,218],

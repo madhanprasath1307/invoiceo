@@ -26,9 +26,9 @@ SITE = 'https://invoiceo.in'
 NAME = 'Invoiceo'
 BUSINESS = 'Madcreations'
 EMAIL = 'madhanprasat2002r@gmail.com'
-VERSION = '1.0.15'
-RELEASE_DATE = '4 December 2026'
-RELEASE_ISO = '2026-12-04'
+VERSION = '1.0.16'
+RELEASE_DATE = '9 December 2026'
+RELEASE_ISO = '2026-12-09'
 # When the website's own text last changed. Set it to the publish date whenever
 # page content changes between app releases; pages use the later of this and
 # RELEASE_ISO as their dateModified and sitemap <lastmod>. PAGE_UPDATED can give
@@ -49,7 +49,7 @@ BACKUP_ISO = '2026-12-09'
 PAGE_UPDATED.update({f: BACKUP_ISO for f in ('index.html', 'how-it-works.html', 'about.html', 'compare.html', 'faq.html')})
 PAGE_MODIFIED = {}  # filled by page(): filename -> dateModified, reused by the sitemap
 COFFEE = 'https://buymeacoffee.com/madcreations'
-GH = 'https://github.com/Maddy-1303/invoiceo'
+GH = 'https://github.com/madhanprasath1307/invoiceo'
 # Fixed-name copies the release workflow adds to every release (.github/workflows/build.yml).
 DL = GH + '/releases/latest/download/'
 FILES = {
@@ -1768,6 +1768,15 @@ changelog_body = page_head('Updates', f'What’s new in {NAME}', 'Every release,
     <article class="release" id="v{VERSION}">
       <h2>Version {VERSION} {badge('Latest', 'brand')}</h2>
       <p class="date">{date_tag(RELEASE_ISO)}</p>
+      <ul>
+        <li><b>The backup warning’s button reads in full.</b> When automatic backup needs attention, the dashboard warning’s <b>Open Backup settings</b> button now shows its whole label in every language; in Tamil the end of the label could be cut off. When the message and the button do not both fit side by side (for example on a narrow window or with larger text), the button moves under the message.</li>
+        <li><b>The app’s own fonts.</b> That button now uses the same fonts as the rest of the app, so its Tamil, Hindi and Nepali labels match everything around them.</li>
+        <li>Your data and settings are unchanged: this release needs no database upgrade.</li>
+      </ul>
+    </article>
+    <article class="release" id="v1.0.15">
+      <h2>Version 1.0.15</h2>
+      <p class="date">{date_tag("2026-12-04")}</p>
       <ul>
         <li><b>Bills that add up.</b> With a discount on a price that includes tax, the Discount row now shows the discount before tax, so Subtotal − Discount + Tax is exactly the Total on screen, in the invoice details, on A4 bills and on thermal receipts. Round off is worked out from the total as printed and never shows −0.00. With one GST rate for the whole invoice, the CGST and SGST shown for each item now add up to the invoice tax.</li>
         <li><b>Thermal receipts that fit.</b> Large amounts are no longer cut off: each column is as wide as its longest amount, and when the table does not fit the paper the receipt switches to the detailed layout. Subtotal is always printed, and bills with more than 100 lines stay in line.</li>
