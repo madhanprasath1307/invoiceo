@@ -18,6 +18,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from importlib import import_module
 from site_text import load as load_text   # per-language text: tool/site_text/<code>.py
 TEXT = {}
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '../invoiceo-website')
@@ -34,7 +35,7 @@ RELEASE_ISO = '2026-12-04'
 # a single page its own date. Privacy/terms keep their policy date (RELEASE_ISO).
 SITE_UPDATED_ISO = '2026-11-03'
 # The privacy policy's own "Last updated" date: set it whenever the policy text changes (here: the download form).
-PRIVACY_ISO = '2026-11-12'
+PRIVACY_ISO = '2026-12-09'   # 9 Dec 2026: backups in your own Google Drive / OneDrive
 # The cookie box (Google Analytics only after Accept, a "Cookie settings" footer link and the matching Privacy wording).
 # The code stays in site.js. False = analytics runs for everyone, as before, and no box is shown. Set True to bring the box back,
 # then rebuild: this switches the box, the footer link and the Privacy text together. (Visitors from the EU/UK should be asked.)
@@ -43,6 +44,9 @@ CONSENT_BANNER = False
 # The script switches itself off from 14 November 2026 (END in diwali.js); set False and rebuild to remove it from the pages.
 DIWALI = False
 PAGE_UPDATED = {'privacy.html': max(RELEASE_ISO, PRIVACY_ISO)}
+# 9 Dec 2026: the Backup and data security page, and the "no cloud" lines on these pages now mention backups in your own Google Drive / OneDrive.
+BACKUP_ISO = '2026-12-09'
+PAGE_UPDATED.update({f: BACKUP_ISO for f in ('index.html', 'how-it-works.html', 'about.html', 'compare.html', 'faq.html')})
 PAGE_MODIFIED = {}  # filled by page(): filename -> dateModified, reused by the sitemap
 COFFEE = 'https://buymeacoffee.com/madcreations'
 GH = 'https://github.com/Maddy-1303/invoiceo'
@@ -88,8 +92,11 @@ STROKE = {
     'briefcase': '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
     'calendar': '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
     'chart': '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    'alert': '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
     'check': '<polyline points="20 6 9 17 4 12"/>',
     'check-circle': '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    'clock': '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    'cloud': '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
     'chevron-down': '<polyline points="6 9 12 15 18 9"/>',
     'chevron-up': '<polyline points="18 15 12 9 6 15"/>',
     'cloud-off': '<path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/>',
@@ -101,15 +108,18 @@ STROKE = {
     'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
     'external-link': '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
     'file': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    'folder': '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
     'gift': '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
     'globe': '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
     'hard-drive': '<line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>',
     'help': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    'key': '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
     'laptop': '<rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/>',
     'layers': '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
     'layout': '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
     'list': '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
     'lock': '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
     'mail': '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
     'menu': '<line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>',
     'message': '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
@@ -119,6 +129,7 @@ STROKE = {
     'printer': '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
     'qr': '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
     'refresh': '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+    'rotate': '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
     'repeat': '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
     'share': '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
     'shield': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
@@ -362,13 +373,14 @@ def first_steps(level='h3', steps=FIRST_STEPS, word='Step'):
 
 
 # ─────────────────────────────── Page frame ────────────────────────────────
-def header(active, home=False, base=False, lang='en'):
-    pre = '' if home else '/'
+def header(active, home=False, base=False, lang='en', alt=None):
+    """alt: {code: file} of this same page in other languages; the language switch then goes there instead of to that home page."""
+    pre = '' if home else ('/' if lang == 'en' else HOME_HREF[lang])   # in-page links go to this language's home
     H = TEXT[lang]['header']
     links = [(t, h.replace('{pre}', pre), k) for t, h, k in H['links']]
     more = [(t, h.replace('{pre}', pre), k) for t, h, k in H['more']]
     words = H['words']
-    others = [(c, v) for c, v in LANG_LINKS.items() if c != lang]
+    others = [(c, ((alt[c],) + v[1:]) if alt and c in alt else v) for c, v in LANG_LINKS.items() if c != lang]
     switch = ''.join(f'<a class="lang-switch" href="{h}" hreflang="{c}" lang="{c}" title="{ti}">{lab}</a>'
                      for c, (h, lab, ti) in others)
     mobile_langs = ('<div class="mobile-langs">' + ''.join(f'<a href="{h}" hreflang="{c}" lang="{c}">{lab}</a>'
@@ -376,7 +388,8 @@ def header(active, home=False, base=False, lang='en'):
     cur = lambda key: ' aria-current="page"' if key == active else ''
     nav = ''.join(f'<a href="{h}"{cur(k)}>{t}</a>' for t, h, k in links)
     mobile = ''.join(f'<a href="{h}"{cur(k)}>{t}</a>' for t, h, k in links + more) + mobile_langs
-    dl_href = '#download' if home else 'download.html'
+    # Tamil and Hindi inner pages (Backup) send Download to their own home page's download section.
+    dl_href = '#download' if home else ('download.html' if lang == 'en' else HOME_HREF[lang] + '#download')
     # The 404 page has <base href="/">, where "#main" would mean the home page.
     skip = '' if base else f'<a class="skip-link" href="#main">{words["skip"]}</a>\n'
     return f'''{skip}<header class="site-header">
@@ -407,7 +420,7 @@ def announce_bar(lang='en'):
 
 
 def footer(home=False, lang='en'):
-    pre = '' if home else '/'
+    pre = '' if home else ('/' if lang == 'en' else HOME_HREF[lang])   # in-page links go to this language's home
     F = TEXT[lang]['footer']
     col = lambda title, items: (f'<div><h2>{title}</h2><ul>' + ''.join(f'<li{" data-block" if "data-" in a else ""}><a {a}>{t}</a></li>' for t, a in items)
                                 + '</ul></div>')
@@ -422,7 +435,7 @@ def footer(home=False, lang='en'):
         <img src="assets/images/logo.png" alt="{NAME}" width="196" height="68" loading="lazy">
         <p>{tagline}</p>
         <div class="foot-actions">
-          {btn(foot_dl, '#download' if home else 'download.html', 'primary', '', 'download')}
+          {btn(foot_dl, '#download' if home else ('download.html' if lang == 'en' else HOME_HREF[lang] + '#download'), 'primary', '', 'download')}
           <a class="coffee" href="{COFFEE}" target="_blank" rel="noopener">{icon('coffee')}{coffee}</a>
         </div>
       </div>
@@ -526,8 +539,12 @@ def pictures_and_alts(doc):
     return ''.join(out)
 
 
-def page(filename, title, description, active, body, jsonld=None, noindex=False, lang='en', crumb=None, page_type='WebPage'):
+CRUMB_HOME = {'en': 'Home', 'ta': 'முகப்பு', 'hi': 'होम'}
+
+
+def page(filename, title, description, active, body, jsonld=None, noindex=False, lang='en', crumb=None, page_type='WebPage', alt_pages=None):
     """crumb: the page's name in its Home > Page breadcrumb (inner pages only).
+    alt_pages: {code: file} when the page exists in several languages (they name each other with hreflang).
     jsonld: one schema.org object or a list; every page also gets a WebPage
     (or the given page_type) with its language and dateModified."""
     home = filename in HOMES.values()
@@ -553,7 +570,8 @@ def page(filename, title, description, active, body, jsonld=None, noindex=False,
     if crumb:
         blocks.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb',
                        'itemListElement': [
-                           {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': SITE + '/'},
+                           {'@type': 'ListItem', 'position': 1, 'name': CRUMB_HOME.get(lang, 'Home'),
+                            'item': SITE + '/' + ('' if HOMES.get(lang, 'index.html') == 'index.html' else HOMES[lang])},
                            {'@type': 'ListItem', 'position': 2, 'name': crumb, 'item': canonical}]})
     ld = ''.join('\n  <script type="application/ld+json">\n' + json.dumps(b, ensure_ascii=False, indent=2) + '\n  </script>'
                  for b in blocks)
@@ -563,6 +581,9 @@ def page(filename, title, description, active, body, jsonld=None, noindex=False,
         alternates = ''.join(f'\n  <link rel="alternate" hreflang="{code}" href="{SITE}/{"" if f == "index.html" else f}">'
                              for code, f in HOMES.items())
         alternates += f'\n  <link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    elif alt_pages:
+        alternates = ''.join(f'\n  <link rel="alternate" hreflang="{code}" href="{SITE}/{f}">' for code, f in alt_pages.items())
+        alternates += f'\n  <link rel="alternate" hreflang="x-default" href="{SITE}/{alt_pages["en"]}">'
     DIWALI_CSS = DIWALI_JS = ''
     if DIWALI:
         DIWALI_CSS = f'\n  <link rel="stylesheet" href="{asset("assets/css/diwali.css")}">'
@@ -598,7 +619,7 @@ def page(filename, title, description, active, body, jsonld=None, noindex=False,
 </head>
 <body data-consent="{'on' if CONSENT_BANNER else 'off'}">
 {announce_bar(lang)}
-{header(active, home=home, base=noindex, lang=lang)}
+{header(active, home=home, base=noindex, lang=lang, alt=alt_pages)}
 <main id="main">
 {body}
 </main>
@@ -923,7 +944,7 @@ compare_home = section(
     + f'{tile("gift")}<h3>No invoice limit, no trial</h3><p>Some free plans allow only a few documents a month (for example 10), or are a 7-day trial. {NAME} has no limit and no end date, on as many computers as you like.</p></div>'
     + '<div class="card cmp-card">'
     + '<div class="art art-private" aria-hidden="true"><em class="no">Cloud</em><span class="dash"></span><em class="yes">Your PC</em></div>'
-    + f'{tile("lock")}<h3>Offline and private</h3><p>Your data stays on your computer. There is no online account and no cloud, and it is open source, so anyone can check what it does.</p></div>'
+    + f'{tile("lock")}<h3>Offline and private</h3><p>Your data stays on your computer. There is no online account and no {NAME} cloud: <a href="backup.html">backups</a> go to a folder you choose, even your own Google Drive. It is open source, so anyone can check what it does.</p></div>'
     + '<div class="card cmp-card">'
     + '<div class="art art-world" aria-hidden="true"><em>₹</em><em>$</em><em>€</em><em>£</em><em class="tg">GST on / off<b></b></em></div>'
     + f'{tile("globe")}<h3>Works wherever you bill</h3><p>GST invoices, or turn GST off and bill in one of 156 currencies. Eight app languages, and A4 or 58/80 mm thermal printing, on Windows, macOS and Linux.</p></div>'
@@ -1325,7 +1346,7 @@ FAQ_GROUPS = [
          'No online account is needed. The app has its own login on your computer, so you can protect it with a password and give each person their own username. Before your first download the website asks for an email or phone number so that we can help you set it up; that is not an account, and nothing is needed to use the app.'),
         ('Where is my data stored?',
          ['Everything you enter is saved on your own computer, in the app’s data folder. Your customers, products and invoices are not sent to us.',
-          'Because the data is on your computer, keeping it safe is in your hands: use <b>Settings → Backup</b> in the app regularly.']),
+          'Because the data is on your computer, keeping it safe is in your hands: turn on automatic backup in <b>Settings → Backup</b>, ideally into a Google Drive or OneDrive folder. <a href="backup.html">See how backup works</a>.']),
         ('Does Invoiceo collect any data?',
          ['Only a few anonymous usage counts, so we know how many people use the app: when it is first opened, once a day while it is used, and once when the first invoice is made. Each count carries a random ID (the same one on that computer), the app version and the operating system, nothing else.',
           'Your customers, products, invoices, amounts and company details are never sent. You can turn the counts off in <b>Settings → Software Info</b>.',
@@ -1550,7 +1571,7 @@ COMPARE_ROWS = [
     ('Sign-up or account',
      ['No account. An email or phone number to download', 'Phone number to download', 'Sign-up', 'Form for the free trial', 'Direct download, no sign-up']),
     ('Where your data is kept',
-     ['Only on your computer', 'Your device, with cloud backup and sync', 'Cloud', 'Your computer', 'Your PC, with optional sync']),
+     ['Your computer, with backup to your own Google Drive or OneDrive', 'Your device, with cloud backup and sync', 'Cloud', 'Your computer', 'Your PC, with optional sync']),
     ('Open source',
      ['Yes (MIT License)', 'No', 'No', 'No', 'No']),
     ('Phone app',
@@ -1582,7 +1603,7 @@ COMPARE_TONES = [
     'yyxxx',   # languages
 ]
 PICK_US = ['You want billing that is free for good, with no invoice cap and no trial that ends',
-           'You want your data on your own computer, with no online account and no cloud',
+           'You want your data on your own computer, with no online account and no cloud server',
            'You print on A4 or 58/80 mm thermal printers, or need Tamil or Hindi on your bills',
            'You want open-source software, or a small custom feature made for your business at a fair price']
 PICK_OTHER = ['You file GST returns from the software, or need e-invoice and e-way bill',
@@ -1960,7 +1981,7 @@ privacy_body = page_head('Legal', 'Privacy policy', f'Last updated: {date_tag(ma
 
     <h2>The {NAME} app</h2>
     <ul>
-      <li><b>Your business data stays on your computer.</b> The customers, products, invoices, payments, settings and backups you create are stored on the computer where {NAME} is installed. We do not receive a copy. The FAQ explains <a href="faq.html#about-invoiceo">where your data is stored and how to back it up</a>.</li>
+      <li><b>Your business data stays on your computer.</b> The customers, products, invoices, payments, settings and backups you create are stored on the computer where {NAME} is installed. We do not receive a copy. If you choose a folder inside Google Drive or OneDrive for automatic backup, Google or Microsoft uploads those copies to your own account under their own terms; we never receive them. The FAQ explains <a href="faq.html#about-invoiceo">where your data is stored</a>, and <a href="backup.html">Backup and data security</a> shows how to back it up.</li>
       <li><b>Anonymous usage counts.</b> So that we know how many people use {NAME}, the app (from <a href="changelog.html#v1.0.4">version 1.0.4</a>) sends us a short message when it is first opened, once a day while it is used, and once when the first invoice is created. Each message carries only a random ID made for this purpose (it stays the same on that computer, so one computer is counted once), the app version and the operating system (Windows, macOS or Linux). It never includes your customers, products, invoices, amounts or company details. The messages go to a small server we run on Cloudflare, which does not store IP addresses; Cloudflare’s handling is described in the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare Privacy Policy</a>. You can turn this off in the app under <b>Settings → Software Info</b>.</li>
       <li><b>Update check.</b> Once a day, when you are online, the app asks GitHub whether a newer version of {NAME} exists; that is an ordinary web request, so GitHub sees your IP address. Apart from this and the usage counts, the app goes online only when you click a link that opens your web browser.</li>
       <li><b>No online account.</b> The app’s usernames and passwords exist only on your computer.</li>
@@ -2224,10 +2245,10 @@ how_day_en = section(
 
 how_data_en = section(
     '<div class="data-grid"><div class="data-copy">'
-    + section_head('Your data', 'Safe on your computer, easy to move', 'There is no cloud and no account. Your records live on your computer, and you decide when to copy them. <a href="privacy.html">Read the privacy policy.</a>', 'data-title', left=True)
+    + section_head('Your data', 'Safe on your computer, easy to move', 'There is no Invoiceo cloud and no account. Your records live on your computer, and automatic backup can keep a copy in your own Google Drive or OneDrive. <a href="backup.html">How backup works</a> · <a href="privacy.html">Privacy policy</a>', 'data-title', left=True)
     + '<ul class="data-list">'
       f'<li>{tile("hard-drive", "teal", "sm")}<div><b>Stored on your computer</b><span>Customers, products, invoices and payments never leave it.</span></div></li>'
-      f'<li>{tile("refresh", "teal", "sm")}<div><b>Automatic backup</b><span>Turn it on in Settings → Backup, and a copy is saved while the app is open.</span></div></li>'
+      f'<li>{tile("refresh", "teal", "sm")}<div><b>Automatic backup</b><span>Turn it on in Settings → Backup, and a copy is saved while the app is open, even into your Google Drive or OneDrive folder.</span></div></li>'
       f'<li>{tile("download", "teal", "sm")}<div><b>Back up now, or export</b><span>Make a backup whenever you like, or export your data as JSON.</span></div></li>'
       f'<li>{tile("laptop", "teal", "sm")}<div><b>Move to a new computer</b><span>Install Invoiceo there, choose Import / restore and pick your backup.</span></div></li>'
       '</ul></div>'
@@ -2290,7 +2311,7 @@ about_body = page_head('About', f'About {NAME}', f'Free, open-source billing sof
         <p>There is no paid version, no trial and no limit on invoices. Development is paid for by <a href="customization.html">custom work</a> that businesses ask us to build, and by donations through <a href="https://buymeacoffee.com/madcreations" target="_blank" rel="noopener">Buy me a coffee</a>.</p>
         <p>More in the FAQ: <a href="faq.html#about-invoiceo">how can it be free?</a></p></article>
       <article class="about-card"><h2 class="h3">Your data</h2>
-        <p>{NAME} keeps your business data on your own computer. There is no online account and no cloud copy. The only things the app sends are a daily update check to GitHub and anonymous usage counts, which you can turn off in the app.</p>
+        <p>{NAME} keeps your business data on your own computer. There is no online account, and we keep no copy of your data. If you want one in the cloud, <a href="backup.html">automatic backup</a> can save it into your own Google Drive or OneDrive. The only things the app sends are a daily update check to GitHub and anonymous usage counts, which you can turn off in the app.</p>
         <p>The <a href="privacy.html">privacy policy</a> explains this in full, and the <a href="terms.html">terms of use</a> cover the rest.</p></article>
       <article class="about-card"><h2 class="h3">{NAME} at a glance</h2>
         <ul class="plain-list">
@@ -2312,6 +2333,253 @@ page('about.html', f'About {NAME}: the free billing software from {BUSINESS}',
      'about', about_body, crumb='About',
      jsonld={'@context': 'https://schema.org', '@type': 'AboutPage', 'about': {'@id': ORG_ID}})
 
+# ─────────────────────── Backup and data security (en, ta, hi) ───────────────────────
+# One page per language: backup.html, backup-ta.html, backup-hi.html. Text: tool/site_text/backup_<code>.py.
+# Screenshots (clean; the page draws the boxes and numbers over them):
+#   flutter test tool/screenshots/backup_page_shots_test.dart   (+ --dart-define=SHOT_LOCALE=ta, then hi)
+# which writes assets/images/screens/backup-auto|-saved|-restore|-restored|-warning[-ta|-hi].png and, for each language,
+# tool/screenshots/backup_boxes_<lang>.json: where each part is on those pictures. The page is laid out like How it works.
+BACKUP = {c: import_module(f'site_text.backup_{c}').TEXT for c in HOME_LANGS}
+BACKUP_FILES = {c: BACKUP[c]['file'] for c in HOME_LANGS}
+BK_BOXES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'screenshots')
+BK_TAG = '3f9c2a71'            # a made-up computer/company tag, only for the drawn file list (the format is the app's own)
+BK_STAMPS = ['20261209-183005', '20261208-190412', '20261207-184530', '20261206-191020']
+
+
+def _bk_boxes(lang):
+    """Where things are on the backup screenshots, per language (x, y, w, h in a 1280 x 800 picture).
+    Written by tool/screenshots/backup_page_shots_test.dart next to the pictures."""
+    with open(os.path.join(BK_BOXES_DIR, f'backup_boxes_{lang}.json')) as f:
+        return json.load(f)
+
+
+def _bk_n(s, keep=True):
+    """<n>1</n> in the page text: a numbered marker that matches the one drawn on the picture (or nothing)."""
+    return re.sub(r'\s*<n>(\d+)</n>', (lambda m: f' <span class="bk-n">{m.group(1)}</span>') if keep else '', s)
+
+
+def _bk_ill_download(label):
+    """Restore, step 1: a drawn download card (the app icon, the version, the button and the three systems)."""
+    return (f'<div class="hd-img bk-ill bk-ill-dl" data-title="invoiceo.in" role="img" aria-label="{esc(NAME + " " + VERSION)}"><div class="bk-dl-card">'
+            f'<img src="{asset("assets/images/icon-192.png")}" width="192" height="192" alt="" loading="lazy" decoding="async">'
+            f'<b>{NAME}</b><span class="bk-dl-ver">v{VERSION}</span>'
+            f'<span class="bk-dl-btn">{icon("download")}{label}</span>'
+            '<span class="bk-dl-os"><i>Windows</i><i>macOS</i><i>Linux</i></span></div></div>')
+
+
+NEW_CLS = ' class="is-new"'
+
+
+def _bk_ill_files():
+    """Restore, step 2: a drawn Google Drive folder with the automatic copies, newest first (the app's own file names)."""
+    rows = ''.join(f'<li{NEW_CLS if k == 0 else ""}>{icon("file")}<code>invoiceo_auto_sri-murugan-traders-{BK_TAG}_{s}.invoicedb</code>'
+                   f'{icon("check-circle") if k == 0 else ""}</li>' for k, s in enumerate(BK_STAMPS))
+    return ('<div class="hd-img bk-ill bk-ill-files" data-title="Google Drive" role="img" aria-label="Google Drive: G:\\My Drive\\Invoiceo Backups">'
+            f'<p class="bk-fl-top">{icon("cloud")}<b>Google Drive</b></p><p class="bk-fl-path">{icon("folder")}<code>G:\\My Drive\\Invoiceo Backups</code></p>'
+            f'<ul>{rows}</ul></div>')
+
+
+# The drawn pictures above are laid out in the same 1280 x 800 units as the boxes (see .bk-ill in site.css).
+BK_ILL_BOXES = {'download': [452, 446, 376, 88], 'newest': [20, 224, 1240, 112]}
+
+
+BK_DUO = {   # filled two-tone glyphs for the security orbit: white on a colour tile, details in the tile colour (currentColor)
+    'hard-drive': ('<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><rect x="2" y="3.5" width="20" height="13.6" rx="2.6" fill="#fff"/>'
+                   '<rect x="4.3" y="5.8" width="15.4" height="9" rx="1.3" fill="currentColor" opacity=".2"/>'
+                   '<path d="M7.4 12.4l2.6-2.6 2.1 2.1 4.3-4.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>'
+                   '<path d="M9 21h6M12 17.2V21" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>'),
+    'lock': ('<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M7.4 10.6V8a4.6 4.6 0 0 1 9.2 0v2.6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'
+             '<rect x="3.8" y="10" width="16.4" height="12" rx="3" fill="#fff"/><circle cx="12" cy="15.2" r="1.9" fill="currentColor"/>'
+             '<path d="M12 16.2v2.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'),
+    'users': ('<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="16.6" cy="7.6" r="3.1" fill="#fff" opacity=".6"/>'
+              '<path d="M13.4 20.6c.2-3.7 1.7-5.9 4.1-5.9s3.9 2.2 4.1 5.9z" fill="#fff" opacity=".6"/>'
+              '<circle cx="9" cy="8" r="3.7" fill="#fff"/><path d="M2.4 21c.4-4.4 2.9-6.7 6.6-6.7s6.2 2.3 6.6 6.7z" fill="#fff"/></svg>'),
+    'log-out': ('<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><rect x="2.6" y="2.8" width="9.4" height="18.4" rx="2.6" fill="#fff" opacity=".45"/>'
+                '<path d="M10.4 2.8H5.6a3 3 0 0 0-3 3v12.4a3 3 0 0 0 3 3h4.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>'
+                '<path d="M9.4 12h11.4M16.6 7.6 21 12l-4.4 4.4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'),
+    'key': ('<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="8" cy="15.4" r="5.4" fill="#fff"/><circle cx="8" cy="15.4" r="2" fill="currentColor"/>'
+            '<path d="M11.9 11.5 20.4 3M17.3 6.1l2.7 2.7M14.8 8.6l2.2 2.2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>'),
+    'globe': ('<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="12" cy="12" r="9.6" fill="#fff"/>'
+              '<path d="M2.6 12h18.8M12 2.5c2.6 2.6 3.9 5.8 3.9 9.5s-1.3 6.9-3.9 9.5c-2.6-2.6-3.9-5.8-3.9-9.5S9.4 5.1 12 2.5z" fill="none" stroke="currentColor" stroke-width="1.7" opacity=".6"/></svg>'),
+}
+
+
+def bk_block(n, lang, kicker_icon, part, steps, screens, notes_html):
+    """One How-it-works style block: sub-steps on the left (the open one lights up its part of the screen), the screen on the right.
+    steps: (title, text, screen index, [boxes]); screens: the HTML of each screen (an <img class="hd-img"> or a drawn picture)."""
+    data = json.dumps([{'s': s, 'b': b} for _, _, s, b in steps])
+    items = ''.join(
+        f'<li class="hd-item{" is-on" if k == 0 else ""}" data-k="{k}"><button type="button" class="hd-btn" aria-expanded="{"true" if k == 0 else "false"}">'
+        f'<span class="hd-n">{k + 1}</span><b>{t}</b></button><p class="hd-body">{_bk_n(b, keep=False)}</p></li>'
+        for k, (t, b, _, _) in enumerate(steps))
+    hid = f'bk-{part["id"]}-title'
+    screens = list(screens)
+    first = steps[0][2]
+    if 'is-on' not in screens[first].split('>', 1)[0]:
+        screens[first] = screens[first].replace('class="hd-img', 'class="hd-img is-on', 1)
+    # data-pace="read": site.js gives each sub-step time to read its text, and waits while it is pointed at or focused
+    return (f'<article class="hd hd-{n} bk-hd" data-pace="read" data-steps="{esc(data)}"><div class="hd-copy">'
+            f'<p class="hd-kicker"><span>{icon(kicker_icon)}</span>{part["eyebrow"]}</p><h2 id="{hid}">{part["title"]}</h2>'
+            f'<p class="hd-lead">{part["lead"]}</p><ol class="hd-acc">{items}</ol>{notes_html}</div>'
+            f'<div class="hd-stage"><div class="window hd-win"><div class="window-bar"><i></i><i></i><i></i><span>{NAME}</span></div>'
+            f'<div class="hd-view">{"".join(screens)}<span class="hd-spot"></span><span class="hd-spot"></span><span class="hd-spot"></span>'
+            '<span class="hd-pin"></span></div></div></div></article>')
+
+
+def bk_marked_shot(name, lang, alt, marks, boxes):
+    """A screenshot with numbered markers drawn over it (the numbers in the text next to it), and soft boxes around each part."""
+    over = ''.join(f'<span class="bk-box" style="left:{b[0] / 12.8:.2f}%;top:{b[1] / 8:.2f}%;width:{b[2] / 12.8:.2f}%;height:{b[3] / 8:.2f}%"></span>'
+                   for b in boxes)
+    over += ''.join(f'<span class="bk-pin" style="left:{b[0] / 12.8:.2f}%;top:{b[1] / 8:.2f}%">{k + 1}</span>' for k, b in enumerate(marks))
+    img = window_img(shot_file(name, lang), alt).replace('class="hd-img ', 'class="bk-shot-img ')
+    return (f'<div class="window bk-shot-win"><div class="window-bar"><i></i><i></i><i></i><span>{NAME}</span></div>'
+            f'<div class="bk-shot-view">{img}{over}</div></div>')
+
+
+def backup_page(lang):
+    B = BACKUP[lang]
+    X = _bk_boxes(lang)
+    months = TEXT[lang]['shell']['months']
+    day = f'{int(BACKUP_ISO[8:])} {months[int(BACKUP_ISO[5:7]) - 1]} {BACKUP_ISO[:4]}'
+    by = ('<p class="byline">' + B['byline'].format(biz=f'<a rel="author" href="about.html">{BUSINESS}</a>',
+                                                     date=f'<time datetime="{BACKUP_ISO}">{day}</time>') + '</p>')
+
+    # Title area: the glow and floating chips of the other inner pages, then the journey of a backup as a row of four cards
+    # (the same "steps row" as the Customization page: site.js lights them one after another).
+    arrows = [''] + B['flow_arrows']
+    journey = (f'<ol class="steps-row bk-journey" aria-label="{esc(B["flow_label"])}">' + ''.join(
+        f'<li class="bk-j bk-j-{i + 1}"><span class="step-label">{tile(ic, "", "sm")}<span>{arrows[i]}</span></span>'
+        f'<p class="bk-jt">{t}</p><p>{d}</p></li>' for i, (ic, t, d) in enumerate(B['flow'])) + '</ol>')
+    chips = ('<div class="bg-docs">'
+             '<div class="doc pill" style="right:9%;top:24%;--r:2deg;animation-duration:11s"><i></i>Google Drive</div>'
+             '<div class="doc pill" style="right:24%;top:47%;--r:-2deg;animation-duration:12s;animation-delay:-4s"><i class="b"></i>OneDrive</div>'
+             f'<div class="doc bk-doc" style="right:4%;top:33%;--r:3deg;animation-duration:13s;animation-delay:-7s">{icon("file")}'
+             f'<b>invoiceo_auto_…</b><span>{BK_STAMPS[0]}.invoicedb</span></div></div>')
+    head = ('<section class="page-head faq-hero bk-hero">\n  <div class="hero-bg" aria-hidden="true"><div class="bg-aurora">'
+            '<span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span></div>' + chips + '</div>\n'
+            f'  <div class="wrap">\n    <p class="eyebrow">{B["eyebrow"]}</p>\n    <h1>{B["h1"]}</h1>\n    <p class="lead">{B["lead"]}</p>{by}\n'
+            f'    {journey}\n  </div>\n</section>')
+
+    jump_icons = ['zap', 'cloud', 'rotate', 'check-circle', 'shield', 'help']
+    strip = (f'<nav class="hd-strip bk-strip" aria-label="{esc(B["jump_label"])}">'
+             + ''.join(f'<a href="#{h}"><b>{icon(jump_icons[k])}</b><span>{t}</span></a>' for k, (h, t) in enumerate(B['jump'])) + '</nav>')
+
+    # 1. Turn it on: the four sub-steps light up the switch, the two choices, the folder and the badge on the real screen.
+    on = B['on']
+    a = X['backup-auto']
+    on_steps = [(t, d, 0, b) for (t, d), b in zip(on['steps'], [
+        [a['switch'], a['backup_nav']], [a['frequency'], a['copies']], [a['folder'], a['change_folder']],
+        [a['badge'], a['back_up_now'], a['last_backup']]])]
+    sec_on = section(bk_block(1, lang, 'zap', {**on, 'id': 'on'}, on_steps,
+                              [window_img(shot_file('backup-auto', lang), on['alt'], 'is-on', lazy=False)],
+                              f'<p class="hd-tip">{icon("lock")}<span>{on["note"]}</span></p>'),
+                     'turn-on', 'bk-sec', 'bk-on-title')
+
+    # 2. Google Drive or OneDrive: one card each, the first three lines as numbered steps, the free space at the bottom.
+    cl = B['cloud']
+
+    def cloud_card(c):
+        *todo, space = c['items']
+        return (f'<div class="card contact-card bk-cloud"><div class="bk-cloud-head">{tile("cloud")}<h3>{c["name"]}</h3></div>'
+                '<ol class="bk-mini">' + ''.join(f'<li><span>{i}</span></li>' for i in todo) + '</ol>'
+                f'<p class="bk-space">{icon("hard-drive")}<span>{space}</span></p>'
+                f'<a class="btn btn-secondary bk-cloud-link" href="{c["link"][1]}" target="_blank" rel="noopener"><span>{c["link"][0]}</span>{icon("external-link")}</a></div>')
+    sec_cloud = section(
+        section_head(cl['eyebrow'], cl['title'], cl['lead'], 'bk-cloud-title')
+        + '<div class="grid-auto bk-clouds">' + ''.join(cloud_card(c) for c in cl['cards']) + '</div>'
+        + f'<p class="bk-center-note">{icon("folder")}<span>{cl["note"]}</span></p>',
+        'cloud', 'section-subtle bk-sec', 'bk-cloud-title')
+
+    # 3. Restore: a drawn download card, a drawn cloud folder, then the real Restore and "restored" messages.
+    rs = B['restore']
+    r, rd = X['backup-restore'], X.get('backup-restored')
+    screens = [_bk_ill_download(B['cta']['dl']), _bk_ill_files(),
+               window_img(shot_file('backup-restore', lang), rs['alt'])]
+    last = [r['dialog']]
+    if rd:
+        screens.append(window_img(shot_file('backup-restored', lang), rs['done_alt']))
+        last = [rd['close_app_now']]
+    rs_steps = [(t, d, s, b) for (t, d), s, b in zip(rs['steps'], [0, 1, 2, 3 if rd else 2], [
+        [BK_ILL_BOXES['download']], [BK_ILL_BOXES['newest']], [r['confirm']], last])]
+    notes = f'<ul class="hd-tip bk-tip-list">' + ''.join(f'<li>{icon("check")}<span>{i}</span></li>' for i in rs['notes']) + '</ul>'
+    sec_restore = section(bk_block(2, lang, 'rotate', {**rs, 'id': 'restore'}, rs_steps, screens, notes),
+                          'restore', 'bk-sec', 'bk-restore-title')
+
+    # 4. Safety checks: six cards in the "Who it's for" style, then two marked screens (back up by hand, the warning).
+    ck = B['checks']
+    s, w = X['backup-saved'], X['backup-warning']
+    cards = ''.join(
+        f'<div class="usecase uc bk-uc bk-uc-{k + 1}">{tile(ic, "neutral")}<div><h3>{t}</h3><p>{d}</p></div>'
+        f'<span class="uc-mark" aria-hidden="true">{icon(ic)}</span><span class="uc-n" aria-hidden="true">{k + 1:02d}</span></div>'
+        for k, (ic, t, d) in enumerate(ck['cards']))
+    duo = (f'<div class="bk-duo">'
+           f'<article class="card bk-shot bk-shot-1">{bk_marked_shot("backup-saved", lang, ck["saved"]["alt"], [s["create_backup"], s["import_restore"], s["before_restore_row"]], [s["create_backup"], s["import_restore"], s["before_restore_row"]])}'
+           f'<div class="bk-shot-copy"><h3>{ck["saved"]["title"]}</h3><p>{_bk_n(ck["saved"]["text"])}</p></div></article>'
+           f'<article class="card bk-shot bk-shot-2">{bk_marked_shot("backup-warning", lang, ck["warn"]["alt"], [w["open_settings"]], [w["banner"]])}'
+           f'<div class="bk-shot-copy"><h3>{ck["warn"]["title"]}</h3><p>{_bk_n(ck["warn"]["text"])}</p></div></article></div>')
+    sec_checks = section(
+        section_head(ck['eyebrow'], ck['title'], ck['lead'], 'bk-checks-title')
+        + f'<div class="grid-auto bk-ucs">{cards}</div>' + duo,
+        'checks', 'section-subtle bk-sec', 'bk-checks-title')
+
+    # 5. Data security: the heading and a shield on the left (it stays in view), six points on the right; then "Good to know".
+    se, kn = B['security'], B['know']
+    # The six points orbit a shield in the same order and colours as the cards next to it (site.css .bk-shield).
+    orbs = ''.join(f'<span class="bk-orb o{k + 1}" style="--a:{k * 60}deg"><b><i>{BK_DUO[ic]}</i></b></span>'
+                   for k, (ic, _, _) in enumerate(se['cards']))
+    shield = ('<div class="bk-shield" aria-hidden="true"><span class="bk-wave"></span><span class="bk-wave w2"></span>'
+              '<span class="bk-track"></span><span class="bk-sweep"></span><span class="bk-ring"></span>'
+              f'<div class="bk-orbit">{orbs}</div>'
+              '<span class="bk-core"><svg viewBox="0 0 24 24" width="52" height="52" focusable="false">'
+              '<path d="M12 2.2 4.6 5v6.2c0 5 3.2 8.8 7.4 10.6 4.2-1.8 7.4-5.6 7.4-10.6V5z" fill="#fff"/>'
+              '<path d="M12 4.4 6.6 6.4v4.8c0 3.8 2.3 6.8 5.4 8.3z" fill="#dbe8ff"/>'
+              '<path class="bk-tick" d="M8.4 12.1l2.5 2.5 4.8-5" fill="none" stroke="#1d5fd1" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
+              '</svg></span></div>')
+    points = ''.join(f'<li class="bk-pt bk-pt-{k + 1}">{tile(ic)}<div><h3>{t}</h3><p>{d}</p></div></li>'
+                     for k, (ic, t, d) in enumerate(se['cards']))
+    know = (f'<div class="bk-know"><div class="bk-know-head">{tile("alert")}<h3>{kn["title"]}</h3></div><ul>'
+            + ''.join(f'<li><b>{t}</b> <span>{d}</span></li>' for t, d in kn['items']) + '</ul></div>')
+    sec_security = section(
+        f'<div class="bk-secgrid"><div class="bk-sec-side">{section_head(se["eyebrow"], se["title"], se["lead"], "bk-sec-title", left=True)}{shield}</div>'
+        f'<ul class="bk-points">{points}</ul></div>{know}',
+        'security', 'bk-sec', 'bk-sec-title')
+
+    # 6. Questions: the heading on the left, the answers on the right (the FAQ page's look).
+    fq = B['faq']
+    sec_faq = section(
+        f'<div class="bk-faqgrid"><div class="bk-faq-side">{section_head(fq["eyebrow"], fq["title"], None, "bk-faq-title", left=True)}</div>'
+        '<div class="stack bk-faq">' + ''.join(faq_item(q, a) for q, a in fq['items']) + '</div></div>',
+        'questions', 'section-subtle bk-sec', 'bk-faq-title')
+
+    ct = B['cta']
+    sec_cta = f"""<section class="cta-section bk-cta" aria-labelledby="cta-title">
+  <div class="wrap">
+    <div class="cta-band">
+      <h2 id="cta-title">{ct['title']}</h2>
+      <p class="lead">{ct['lead']}</p>
+      <div class="cta-row">
+        {btn(ct['dl'], 'download.html' if lang == 'en' else HOME_HREF[lang] + '#download', 'inverse', 'lg', 'download')}
+        {btn(ct['how'], 'how-it-works.html', 'on-dark', 'lg', 'help')}
+      </div>
+      <p class="cta-meta">{ct['meta'].format(version=VERSION)}</p>
+    </div>
+  </div>
+</section>"""
+
+    ld = {'@context': 'https://schema.org', '@type': 'HowTo', 'name': B['howto_name'], 'description': B['howto_desc'],
+          'inLanguage': lang,
+          'step': [{'@type': 'HowToStep', 'position': i + 1, 'name': t, 'url': f'{SITE}/{B["file"]}#turn-on',
+                    'text': strip_tags(re.sub(r'<n>\d+</n>', '', d))} for i, (t, d) in enumerate(on['steps'])]}
+    main = ('<div class="bk-main">\n' + strip + '\n' + '\n\n'.join([sec_on, sec_cloud, sec_restore, sec_checks, sec_security, sec_faq])
+            + '\n</div>')
+    body = '\n\n'.join([head, main, sec_cta])
+    PAGE_UPDATED[B['file']] = BACKUP_ISO
+    page(B['file'], B['title'], B['description'], 'backup', body, jsonld=ld, lang=lang, crumb=B['crumb'], alt_pages=BACKUP_FILES)
+
+
+for _lang in HOME_LANGS:
+    backup_page(_lang)
+
 # ─────────────────────────────────── 404 ───────────────────────────────────
 nf_body = f'''<section class="wrap not-found">
   <div class="err-code" aria-hidden="true">404</div>
@@ -2328,7 +2596,7 @@ page('404.html', 'Page not found', f'This page could not be found on the {NAME} 
 print('pages written')
 
 # ───────────────────────── sitemap / robots / llms / manifest ──────────────
-pages = ['', 'ta.html', 'hi.html', 'how-it-works.html', 'about.html', 'download.html', 'compare.html', 'customization.html', 'reviews.html', 'faq.html', 'changelog.html', 'contact.html',
+pages = ['', 'ta.html', 'hi.html', 'how-it-works.html', 'backup.html', 'backup-ta.html', 'backup-hi.html', 'about.html', 'download.html', 'compare.html', 'customization.html', 'reviews.html', 'faq.html', 'changelog.html', 'contact.html',
          'privacy.html', 'terms.html', 'licenses.html']
 with open(os.path.join(OUT, 'sitemap.xml'), 'w') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
@@ -2359,6 +2627,7 @@ with open(os.path.join(OUT, 'llms.txt'), 'w') as f:
 - [Download]({SITE}/download.html): installers for Windows, macOS and Linux, with install steps
 - [About]({SITE}/about.html): who makes Invoiceo, where it comes from and how it stays free
 - [How it works]({SITE}/how-it-works.html): the five steps from setup to payment, with each step explained
+- [Backup and data security]({SITE}/backup.html): automatic backup into the user's own Google Drive or OneDrive folder, restoring on a new computer, the app's safety checks and how data is protected (also in [Tamil]({SITE}/backup-ta.html) and [Hindi]({SITE}/backup-hi.html))
 - [Compare]({SITE}/compare.html): Invoiceo next to Vyapar, myBillBook, Tally and Sleek Bill, checked {COMPARE_CHECKED}
 - [Customization]({SITE}/customization.html): paid custom features, quoted per request
 - [Reviews]({SITE}/reviews.html): what customers say, and recent custom work

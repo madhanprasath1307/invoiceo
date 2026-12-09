@@ -1,0 +1,37 @@
+{
+  "backup-auto": {
+    "switch": [1110,86,66,54],
+    "frequency": [566,161,148,55],
+    "copies": [566,220,183,54],
+    "folder": [566,302,610,102],
+    "change_folder": [912,326,120,55],
+    "badge": [626,358,106,33],
+    "back_up_now": [1042,423,134,55],
+    "last_backup": [401,435,175,31],
+    "auto_card": [382,69,812,426],
+    "backup_nav": [206,173,83,69]
+  },
+  "backup-saved": {
+    "create_backup": [401,137,125,55],
+    "export_json": [523,137,189,55],
+    "import_restore": [709,137,171,55],
+    "saved_title": [401,230,782,54],
+    "first_row": [383,287,810,91],
+    "first_row_menu": [1132,305,54,55],
+    "before_restore_row": [383,366,810,91],
+    "backup_nav": [206,173,83,69]
+  },
+  "backup-restore": {
+    "dialog": [454,309,372,182],
+    "confirm": [735,415,69,55],
+    "cancel": [671,415,69,55]
+  },
+  "backup-warning": {
+    "banner": [214,70,1051,60],
+    "open_settings": [1126,77,125,47]
+  },
+  "backup-restored": {
+    "dialog": [366,291,548,218],
+    "close_app_now": [785,433,107,55]
+  }
+}
