@@ -294,9 +294,9 @@ void main() {
     return [l, t, rt - l, bt - t];
   }
 
-  // A text whose style names no font at all (e.g. the banner's "Open Backup
-  // settings" button sets its own TextStyle) uses the system font in the
-  // app, but the test's box font here. Give those the fonts the rest of the
+  // A text whose style names no font at all (e.g. a button that sets its own
+  // bare TextStyle) uses the system font in the app, but the test's box font
+  // here. Give those the fonts the rest of the
   // picture uses (only on screen, until that text is next rebuilt).
   void realFonts() {
     for (final e in find.byType(RichText).evaluate()) {
