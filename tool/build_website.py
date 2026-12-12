@@ -26,9 +26,9 @@ SITE = 'https://invoiceo.in'
 NAME = 'Invoiceo'
 BUSINESS = 'Madcreations'
 EMAIL = 'madhanprasat2002r@gmail.com'
-VERSION = '1.0.16'
-RELEASE_DATE = '9 December 2026'
-RELEASE_ISO = '2026-12-09'
+VERSION = '1.0.17'
+RELEASE_DATE = '12 December 2026'
+RELEASE_ISO = '2026-12-12'
 # When the website's own text last changed. Set it to the publish date whenever
 # page content changes between app releases; pages use the later of this and
 # RELEASE_ISO as their dateModified and sitemap <lastmod>. PAGE_UPDATED can give
@@ -1768,6 +1768,17 @@ changelog_body = page_head('Updates', f'What’s new in {NAME}', 'Every release,
     <article class="release" id="v{VERSION}">
       <h2>Version {VERSION} {badge('Latest', 'brand')}</h2>
       <p class="date">{date_tag(RELEASE_ISO)}</p>
+      <ul>
+        <li><b>Import product lists saved from Excel.</b> Products and Customers import now read files that Excel saves with tabs or semicolons between the columns, not only commas. Numbers typed with commas, Rs, % or a unit, such as <b>1,290.00</b>, <b>Rs 450</b>, <b>18%</b> or <b>5.00 PCS</b>, are read as numbers. Blank rows are skipped.</li>
+        <li><b>Numbers to check are listed.</b> When a number looks wrong, for example <b>31.2.00</b>, the product is imported and the Import Preview lists it under “please check these numbers”. A price that cannot be read, such as <b>3/F</b>, still skips that row, and a cell with no number never wipes a saved value.</li>
+        <li><b>Clearer help when the columns are wrong.</b> If the first row of the file does not have the column names (for example, a title row sits above them), a window shows what the first row has and how to save a CSV from Excel. The Import window gives the same Excel tip.</li>
+        <li><b>Products and services counted apart.</b> A file with both says how many of each will be imported (for example “286 products and 1 service”) and that services are listed on the Services page, not under Products.</li>
+        <li>Your data and settings are unchanged: this release needs no database upgrade.</li>
+      </ul>
+    </article>
+    <article class="release" id="v1.0.16">
+      <h2>Version 1.0.16</h2>
+      <p class="date">{date_tag("2026-12-09")}</p>
       <ul>
         <li><b>The backup warning’s button reads in full.</b> When automatic backup needs attention, the dashboard warning’s <b>Open Backup settings</b> button now shows its whole label in every language; in Tamil the end of the label could be cut off. When the message and the button do not both fit side by side (for example on a narrow window or with larger text), the button moves under the message.</li>
         <li><b>The app’s own fonts.</b> That button now uses the same fonts as the rest of the app, so its Tamil, Hindi and Nepali labels match everything around them.</li>
