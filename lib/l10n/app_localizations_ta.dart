@@ -6014,4 +6014,83 @@ class AppLocalizationsTa extends AppLocalizations {
   String csvRowValueTooLargeMessage(int n, String column, String value) {
     return 'வரிசை $n: $column \"$value\" மிகப் பெரியது — தவிர்க்கப்பட்டது';
   }
+
+  @override
+  String get csvColumnsProblemTitle =>
+      'இந்தக் கோப்பின் நெடுவரிசைகளைப் படிக்க முடியவில்லை';
+
+  @override
+  String get csvColumnsFoundLabel => 'உங்கள் கோப்பின் முதல் வரிசையில் உள்ளவை:';
+
+  @override
+  String get csvColumnsFoundNone =>
+      'எதுவும் இல்லை (முதல் வரிசை காலியாக உள்ளது)';
+
+  @override
+  String get csvFirstRowColumnsHint =>
+      'முதல் வரிசையில் நெடுவரிசைப் பெயர்கள் Import சாளரத்தில் உள்ளபடியே இருக்க வேண்டும். அவற்றுக்கு மேலே தலைப்பு அல்லது காலி வரிசை இருந்தால் நீக்கவும்.';
+
+  @override
+  String get csvExcelSaveNote =>
+      'Excel-இல்: File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\".';
+
+  @override
+  String get csvCheckRowsLabel =>
+      'இறக்குமதி செய்யப்பட்டது, ஆனால் இந்த எண்களைச் சரிபார்க்கவும்:';
+
+  @override
+  String csvRowNumberReadAsMessage(
+      int n, String column, String value, String number) {
+    return 'வரிசை $n: $column \"$value\" என்பது $number எனப் படிக்கப்பட்டது';
+  }
+
+  @override
+  String csvRowNotNumberMessage(int n, String column, String value) {
+    return 'வரிசை $n: $column \"$value\" எண் அல்ல, எனவே படிக்கப்படவில்லை';
+  }
+
+  @override
+  String csvCountProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பொருட்கள்',
+      one: '1 பொருள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvCountServices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count சேவைகள்',
+      one: '1 சேவை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvJoinAnd(String first, String second) {
+    return '$first மற்றும் $second';
+  }
+
+  @override
+  String csvWillImportItems(String items) {
+    return '$items இறக்குமதி செய்யப்படும்.';
+  }
+
+  @override
+  String csvImportedItems(String items) {
+    return '$items வெற்றிகரமாக இறக்குமதி செய்யப்பட்டன!';
+  }
+
+  @override
+  String get csvServicesOnServicesPage =>
+      'சேவைகள் Services பக்கத்தில் இருக்கும்.';
+
+  @override
+  String get csvProductsOnProductsPage =>
+      'பொருட்கள் Products பக்கத்தில் இருக்கும்.';
 }

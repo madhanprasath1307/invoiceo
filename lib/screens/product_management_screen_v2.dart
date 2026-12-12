@@ -11,7 +11,6 @@ import 'package:uuid/uuid.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:file_picker/file_picker.dart';
-import 'package:csv/csv.dart';
 
 import 'package:intl/intl.dart';
 import 'package:invoiceo/common/common.dart';
@@ -20,7 +19,9 @@ import 'package:invoiceo/layouts/modern/modern_page_header.dart';
 import 'package:invoiceo/models/product.dart';
 import 'package:invoiceo/models/product_list_stats.dart';
 import 'package:invoiceo/models/user.dart';
+import 'package:invoiceo/utils/csv_import.dart';
 import 'package:invoiceo/utils/formatters.dart';
+import 'package:invoiceo/widgets/csv_columns_problem_dialog.dart';
 import 'package:invoiceo/screens/settings/product_columns_settings_screen.dart';
 
 import 'package:invoiceo/common/app_config.dart';
@@ -940,7 +941,10 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(l10n.customerMgmtCsvFormatInstructionMessage),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
+                // Up top, not below the long table: most files come from Excel.
+                _ruleNote(context, Icons.table_view_outlined, l10n.csvExcelSaveNote),
+                const SizedBox(height: 6),
                 Table(
                   border: TableBorder.all(
                       color: Theme.of(context).colorScheme.outlineVariant,
@@ -1079,59 +1083,51 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     var progressDialogShown = false;
     try {
       final bytes = await File(result.files.single.path!).readAsBytes();
-      // Strip UTF-8 BOM if present
-      final content = utf8.decode(
-        bytes.length >= 3 &&
-                bytes[0] == 0xEF &&
-                bytes[1] == 0xBB &&
-                bytes[2] == 0xBF
-            ? bytes.sublist(3)
-            : bytes,
-      );
-
-      // Windows line ends (\r\n) become \n so rows never merge, and every cell
-      // stays text so HSN codes keep a leading 0 (numbers are parsed below).
-      final rows = const CsvToListConverter(eol: '\n', shouldParseNumbers: false)
-          .convert(content.replaceAll('\r\n', '\n'));
-      if (rows.isEmpty) {
+      // Comma, tab or ; between columns (Excel's "Text (Tab delimited)" and
+      // ";" CSVs too), UTF-8 / UTF-16 / Windows text. Every cell stays text so
+      // HSN codes keep a leading 0 (numbers are parsed below).
+      final table = parseCsvTable(decodeCsvBytes(bytes));
+      final rows = table.rows;
+      if (rows.isEmpty || rows.every(isBlankCsvRow)) {
         _showSnackBar(l10n.customerMgmtCsvEmptyMessage, isError: true);
         if(!mounted) return;
         setState(() => _isLoading = false);
         return;
       }
 
-      // Parse and validate headers
-      final headers =
-          rows.first.map((h) => h.toString().trim().toLowerCase()).toList();
+      // Parse and validate headers. A column with no name (Excel's stray
+      // empty column) is ignored.
+      final headers = table.headers;
+
+      Future<void> columnsProblem(String problem) async {
+        setState(() => _isLoading = false);
+        await showCsvColumnsProblemDialog(context, problem: problem, firstRow: rows.first);
+      }
 
       if (!headers.contains('name')) {
-        _showSnackBar(l10n.customerMgmtCsvMissingNameColumnMessage, isError: true);
-        if(!mounted) return;
-        setState(() => _isLoading = false);
+        await columnsProblem(l10n.customerMgmtCsvMissingNameColumnMessage);
         return;
       }
       if (!headers.contains('price')) {
-        _showSnackBar(l10n.productMgmtCsvMissingPriceColumnMessage, isError: true);
-        if(!mounted) return;
-        setState(() => _isLoading = false);
+        await columnsProblem(l10n.productMgmtCsvMissingPriceColumnMessage);
         return;
       }
       for (final col in headers) {
-        if (!_csvHeaders.contains(col)) {
-          _showSnackBar(
-              l10n.customerMgmtUnknownColumnMessage(col, _csvHeaders.join(', ')),
-              isError: true);
-          if(!mounted) return;
-          setState(() => _isLoading = false);
+        if (col.isNotEmpty && !_csvHeaders.contains(col)) {
+          await columnsProblem(
+              l10n.customerMgmtUnknownColumnMessage(col, _csvHeaders.join(', ')));
           return;
         }
       }
 
+      // Row numbers stay as in the file (row 1 = the column names); blank
+      // rows are skipped below without an error.
       final dataRows = rows.skip(1).toList();
+      final filledRows = dataRows.where((r) => !isBlankCsvRow(r)).length;
 
-      if (dataRows.length > _csvMaxRows) {
+      if (filledRows > _csvMaxRows) {
         _showSnackBar(
-            l10n.customerMgmtCsvTooManyRowsMessage(dataRows.length, _csvMaxRows),
+            l10n.customerMgmtCsvTooManyRowsMessage(filledRows, _csvMaxRows),
             isError: true);
         if(!mounted) return;
         setState(() => _isLoading = false);
@@ -1146,6 +1142,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       final List<Product> valid = [];
       final List<Product> duplicates = [];
       final List<String> errors = [];
+      // Imported rows with a number the user should check.
+      final List<String> warnings = [];
       final Map<String, ProductMetadata> metadataById = {};
 
       final progress = ValueNotifier<int>(0);
@@ -1185,6 +1183,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       for (int i = 0; i < dataRows.length; i++) {
         final row = dataRows[i];
         progress.value = i + 1;
+        if (isBlankCsvRow(row)) continue;
         final name = getField(row, 'name');
         final priceStr = getField(row, 'price');
 
@@ -1198,14 +1197,49 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           continue;
         }
         final existing = await ref.read(productRepositoryProvider).findDuplicateByName(name);
-        // A blank price on a saved product keeps its saved price.
+        // A blank price on a saved product keeps its saved price. "1,290.00"
+        // and "Rs 450" are read; a price with anything else in it ("3/F",
+        // "120-140") is not guessed: the row is skipped.
+        final priceNum = parseLooseNumber(priceStr, decimalComma: table.decimalComma);
         final price = priceStr.isEmpty && existing != null
             ? existing.price
-            : double.tryParse(priceStr);
+            : (priceNum.exact ? priceNum.value : null);
         if (price == null || !price.isFinite || price < 0) {
           errors.add(l10n.productMgmtRowInvalidPriceMessage(i + 2, priceStr));
           continue;
         }
+
+        // Other numbers typed by a person: "1,290.00" is 1290, "5.00 PCS" is
+        // read as 5 with a note to check the row, and a cell with no number
+        // at all is not read (a new product gets 0, a saved one keeps its
+        // value) with a note too. These used to become 0 without a word.
+        final rowNotes = <String>[];
+        final unreadable = <String>{};
+        double? number(String col) {
+          final raw = getField(row, col);
+          if (raw.isEmpty) return null;
+          final n = parseLooseNumber(raw, decimalComma: table.decimalComma);
+          if (n.value == null) {
+            unreadable.add(col);
+            rowNotes.add(l10n.csvRowNotNumberMessage(i + 2, col, raw));
+          } else if (!n.exact) {
+            rowNotes.add(l10n.csvRowNumberReadAsMessage(
+                i + 2, col, raw, formatCsvNumber(n.value!)));
+          }
+          return n.value;
+        }
+
+        final numbers = <String, double?>{
+          'price': price,
+          for (final c in const [
+            'purchase_price',
+            'default_discount',
+            'stock',
+            'low_stock_limit',
+            'tax_rate',
+          ])
+            c: number(c),
+        };
         // Same 10-digit limit as the input fields: a huge value used to
         // freeze the charts.
         final tooLarge = const [
@@ -1215,7 +1249,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           'stock',
           'low_stock_limit',
         ].where((c) {
-          final v = double.tryParse(getField(row, c));
+          final v = numbers[c];
           return v != null && (!v.isFinite || v.abs() >= 1e10);
         }).firstOrNull;
         if (tooLarge != null) {
@@ -1225,23 +1259,17 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         }
         // Only a row that passed every check claims the name.
         seenInFile[name.toLowerCase()] = i + 2;
+        warnings.addAll(rowNotes);
 
-        final taxStr = getField(row, 'tax_rate');
-        final stockStr = getField(row, 'stock');
         final typeStr = getField(row, 'type');
-        final discountStr = getField(row, 'default_discount');
-        final purchasePriceStr = getField(row, 'purchase_price');
         final aliasNameStr = getField(row, 'alias_name');
         final unitStr = getField(row, 'unit');
         final unlimitedStockStr = getField(row, 'unlimited_stock');
         final priceIncludesTaxStr = getField(row, 'price_includes_tax');
-        final lowStockLimitStr = getField(row, 'low_stock_limit');
-        // "18.0" / "10.0" (as Excel and Sheets write them) read as 18 / 10.
-        int wholeNumber(String v) =>
-            int.tryParse(v.trim()) ?? double.tryParse(v.trim())?.round() ?? 0;
-        final taxRate = taxStr.isEmpty ? 0 : wholeNumber(taxStr);
+        // "18.0" / "18%" (as Excel and Sheets write them) read as 18.
+        final taxRate = numbers['tax_rate']?.round() ?? 0;
         // Stock can be a decimal: "12.5" kg.
-        final stock = stockStr.isEmpty ? 0.0 : _parseStock(stockStr);
+        final stock = Product.roundStock(numbers['stock'] ?? 0);
         // Modern Products / Services page: a blank or unknown type is this
         // page's kind, and a service without an unlimited_stock value has
         // unlimited stock (like the New Service panel).
@@ -1253,13 +1281,15 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
             ? type == 'service'
             : unlimitedStockStr == '1' || unlimitedStockStr.toLowerCase() == 'true';
         final priceIncludesTax = priceIncludesTaxStr == '1' || priceIncludesTaxStr.toLowerCase() == 'true';
-        final discount = discountStr.isEmpty ? 0.0 : (double.tryParse(discountStr) ?? 0.0);
-        final purchasePrice = purchasePriceStr.isEmpty ? 0.0 : (double.tryParse(purchasePriceStr) ?? 0.0);
+        final discount = numbers['default_discount'] ?? 0.0;
+        final purchasePrice = numbers['purchase_price'] ?? 0.0;
 
         // Overwrite: a column the CSV does not have, or a blank cell, keeps
         // the saved value (instead of wiping it to blank or 0). To clear a
         // field, edit the product in the app.
-        bool keep(String col) => existing != null && getField(row, col).isEmpty;
+        // A number that could not be read is treated like a blank cell.
+        bool keep(String col) =>
+            existing != null && (getField(row, col).isEmpty || unreadable.contains(col));
         final product = Product(
           id: existing?.id ?? const Uuid().v4(),
           name: name,
@@ -1286,7 +1316,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           // Blank or not a number keeps the saved limit (or the default).
           lowStockLimit: keep('low_stock_limit')
               ? existing!.lowStockLimit
-              : (int.tryParse(lowStockLimitStr.trim()) ?? existing?.lowStockLimit)
+              : (numbers['low_stock_limit']?.round() ?? existing?.lowStockLimit)
                   ?.clamp(0, 1000000),
         );
 
@@ -1322,7 +1352,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       if(!mounted) return;
       setState(() => _isLoading = false);
       if (!mounted) return;
-      await _showImportPreviewDialog(valid, duplicates, errors, metadataById);
+      await _showImportPreviewDialog(valid, duplicates, errors, metadataById,
+          warnings: warnings);
     } catch (e) {
       if (progressDialogShown && mounted) {
         Navigator.of(context, rootNavigator: true).pop();
@@ -1336,8 +1367,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     List<Product> newProducts,
     List<Product> duplicates,
     List<String> errors,
-    Map<String, ProductMetadata> metadataById,
-  ) async {
+    Map<String, ProductMetadata> metadataById, {
+    List<String> warnings = const [],
+  }) async {
     final overwriteFlags = List<bool>.filled(duplicates.length, false);
     final l10n = AppLocalizations.of(context)!;
 
@@ -1348,6 +1380,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         builder: (ctx, setDialogState) {
           final total =
               newProducts.length + overwriteFlags.where((f) => f).length;
+          final counts = _importCounts(newProducts, duplicates, overwriteFlags);
+          final otherPage = _otherPageNote(l10n, counts);
+          final pageKind = widget.modern ? widget.kind : 'product';
 
           return AlertDialog(
             title: Text(l10n.customerMgmtImportPreviewTitle),
@@ -1380,6 +1415,17 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                           ),
                       ],
                     ),
+                    // At the top, so it is seen without scrolling past a
+                    // long list: how many products and services will be saved.
+                    const SizedBox(height: 12),
+                    Text(
+                      l10n.csvWillImportItems(_importItemsText(l10n, counts)),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    if (otherPage != null) ...[
+                      const SizedBox(height: 4),
+                      Text(otherPage, style: const TextStyle(fontSize: 12)),
+                    ],
                     if (duplicates.isNotEmpty) ...[
                       const SizedBox(height: 16),
                       Row(
@@ -1413,7 +1459,15 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                           margin: const EdgeInsets.only(bottom: 6),
                           child: ListTile(
                             dense: true,
-                            title: Text(p.name),
+                            // A row of the other kind (a service on the
+                            // Products page) is tagged: it is listed there.
+                            title: p.type == pageKind
+                                ? Text(p.name)
+                                : Row(children: [
+                                    Flexible(child: Text(p.name)),
+                                    const SizedBox(width: 8),
+                                    _typeTagV2(p.type),
+                                  ]),
                             subtitle: Text(
                                 '$_currencySymbol${p.price.toStringAsFixed(2)} · HSN/SAC: ${p.hsncode.isEmpty ? '—' : p.hsncode}'),
                             trailing: Row(
@@ -1447,11 +1501,20 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                     fontSize: 12, color: Colors.red)),
                           )),
                     ],
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.productMgmtWillImportMessage(total),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                    if (warnings.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(l10n.csvCheckRowsLabel,
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange.shade900)),
+                      const SizedBox(height: 8),
+                      ...warnings.map((w) => Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(l10n.customerMgmtErrorBulletLabel(w),
+                                style: TextStyle(
+                                    fontSize: 12, color: Colors.orange.shade900)),
+                          )),
+                    ],
                   ],
                 ),
               ),
@@ -1477,6 +1540,44 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         },
       ),
     );
+  }
+
+  /// What an import saves, by type: new rows plus the duplicates set to
+  /// Overwrite.
+  ({int products, int services}) _importCounts(List<Product> newProducts,
+      List<Product> duplicates, List<bool> overwriteFlags) {
+    var products = 0, services = 0;
+    void add(Product p) => p.type == 'service' ? services++ : products++;
+    newProducts.forEach(add);
+    for (int i = 0; i < duplicates.length; i++) {
+      if (overwriteFlags[i]) add(duplicates[i]);
+    }
+    return (products: products, services: services);
+  }
+
+  /// "286 products and 1 service"; one kind only when the other is 0.
+  String _importItemsText(
+      AppLocalizations l10n, ({int products, int services}) c) {
+    if (c.products == 0 && c.services == 0) {
+      return _servicesWording
+          ? l10n.csvCountServices(0)
+          : l10n.csvCountProducts(0);
+    }
+    if (c.services == 0) return l10n.csvCountProducts(c.products);
+    if (c.products == 0) return l10n.csvCountServices(c.services);
+    return l10n.csvJoinAnd(
+        l10n.csvCountProducts(c.products), l10n.csvCountServices(c.services));
+  }
+
+  /// Rows of the other kind are saved, but listed on the other page, so this
+  /// page's count is lower than the import's. Null when there are none.
+  String? _otherPageNote(
+      AppLocalizations l10n, ({int products, int services}) c) {
+    if (!widget.modern) return null;
+    if (widget.kind == 'service') {
+      return c.products > 0 ? l10n.csvProductsOnProductsPage : null;
+    }
+    return c.services > 0 ? l10n.csvServicesOnServicesPage : null;
   }
 
   Future<void> _executeImport(
@@ -1506,11 +1607,16 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       }
       // Stats too (cards, chips): the import's writes are done by now.
       await _loadStatsV2();
-      final imported =
-          newProducts.length + overwriteFlags.where((f) => f).length;
-      _showSnackBar(_servicesWording
-          ? l10n.mSvcImported(imported)
-          : l10n.productMgmtImportedMessage(imported));
+      final counts = _importCounts(newProducts, duplicates, overwriteFlags);
+      final otherPage = _otherPageNote(l10n, counts);
+      final imported = counts.products + counts.services;
+      // A file can hold both kinds: say how many of each, and where the
+      // other kind is listed (it is not counted on this page).
+      _showSnackBar(otherPage != null
+          ? '${l10n.csvImportedItems(_importItemsText(l10n, counts))} $otherPage'
+          : _servicesWording
+              ? l10n.mSvcImported(imported)
+              : l10n.productMgmtImportedMessage(imported));
     } catch (e) {
       if(!mounted) return;
       setState(() => _isLoading = false);

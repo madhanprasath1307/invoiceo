@@ -1550,5 +1550,20 @@
   "backupKindJson": "JSON निर्यात",
   "backupFormatDatabase": "डेटाबेस",
   "csvRowDuplicateInFileMessage": "पङ्क्ति {n}: यस फाइलको पङ्क्ति {first} जस्तै — छोडियो",
-  "csvRowValueTooLargeMessage": "पङ्क्ति {n}: {column} \"{value}\" धेरै ठूलो छ — छोडियो"
+  "csvRowValueTooLargeMessage": "पङ्क्ति {n}: {column} \"{value}\" धेरै ठूलो छ — छोडियो",
+  "csvColumnsProblemTitle": "यो फाइलका स्तम्भहरू पढ्न सकिएन",
+  "csvColumnsFoundLabel": "तपाईंको फाइलको पहिलो पङ्क्तिमा छ:",
+  "csvColumnsFoundNone": "केही छैन (पहिलो पङ्क्ति खाली छ)",
+  "csvFirstRowColumnsHint": "पहिलो पङ्क्तिमा स्तम्भका नामहरू Import विन्डोमा लेखिए जस्तै हुनुपर्छ। तिनको माथि कुनै शीर्षक वा खाली पङ्क्ति भए हटाउनुहोस्।",
+  "csvExcelSaveNote": "Excel बाट: File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\"।",
+  "csvCheckRowsLabel": "आयात भयो, तर यी सङ्ख्याहरू जाँच गर्नुहोस्:",
+  "csvRowNumberReadAsMessage": "पङ्क्ति {n}: {column} \"{value}\" लाई {number} पढियो",
+  "csvRowNotNumberMessage": "पङ्क्ति {n}: {column} \"{value}\" सङ्ख्या होइन, त्यसैले पढिएन",
+  "csvCountProducts": "{count, plural, =1{1 उत्पादन} other{{count} उत्पादनहरू}}",
+  "csvCountServices": "{count, plural, =1{1 सेवा} other{{count} सेवाहरू}}",
+  "csvJoinAnd": "{first} र {second}",
+  "csvWillImportItems": "{items} आयात गरिनेछ।",
+  "csvImportedItems": "{items} सफलतापूर्वक आयात गरियो!",
+  "csvServicesOnServicesPage": "सेवाहरू Services पृष्ठमा देखिन्छन्।",
+  "csvProductsOnProductsPage": "उत्पादनहरू Products पृष्ठमा देखिन्छन्।"
 }

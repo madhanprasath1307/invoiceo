@@ -9859,6 +9859,97 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Row {n}: {column} \"{value}\" is too large — skipped'**
   String csvRowValueTooLargeMessage(int n, String column, String value);
+
+  /// No description provided for @csvColumnsProblemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t read the columns of this file'**
+  String get csvColumnsProblemTitle;
+
+  /// No description provided for @csvColumnsFoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'The first row of your file has:'**
+  String get csvColumnsFoundLabel;
+
+  /// No description provided for @csvColumnsFoundNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing (the first row is empty)'**
+  String get csvColumnsFoundNone;
+
+  /// No description provided for @csvFirstRowColumnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first row must have the column names, spelled as shown in the Import window. Remove any title or blank row above them.'**
+  String get csvFirstRowColumnsHint;
+
+  /// No description provided for @csvExcelSaveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'From Excel: File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\".'**
+  String get csvExcelSaveNote;
+
+  /// No description provided for @csvCheckRowsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported, but please check these numbers:'**
+  String get csvCheckRowsLabel;
+
+  /// CSV import: a number typed with extra text ("5.00 PCS") was read as this number; the user should check the row.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {n}: {column} \"{value}\" read as {number}'**
+  String csvRowNumberReadAsMessage(
+      int n, String column, String value, String number);
+
+  /// CSV import: a cell that should be a number has none; it was treated as blank.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {n}: {column} \"{value}\" is not a number, so it was not read'**
+  String csvRowNotNumberMessage(int n, String column, String value);
+
+  /// CSV import: a number of products, used inside csvWillImportItems / csvImportedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String csvCountProducts(int count);
+
+  /// CSV import: a number of services, used inside csvWillImportItems / csvImportedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 service} other{{count} services}}'**
+  String csvCountServices(int count);
+
+  /// Joins the product and service counts: "286 products and 1 service".
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String csvJoinAnd(String first, String second);
+
+  /// Import preview: what will be saved, e.g. "286 products and 1 service".
+  ///
+  /// In en, this message translates to:
+  /// **'Will import {items}.'**
+  String csvWillImportItems(String items);
+
+  /// After import: what was saved, e.g. "286 products and 1 service".
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {items} successfully!'**
+  String csvImportedItems(String items);
+
+  /// No description provided for @csvServicesOnServicesPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Services are listed on the Services page.'**
+  String get csvServicesOnServicesPage;
+
+  /// No description provided for @csvProductsOnProductsPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Products are listed on the Products page.'**
+  String get csvProductsOnProductsPage;
 }
 
 class _AppLocalizationsDelegate

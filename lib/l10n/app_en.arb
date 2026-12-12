@@ -3954,5 +3954,94 @@
         "type": "String"
       }
     }
-  }
+  },
+  "csvColumnsProblemTitle": "Can't read the columns of this file",
+  "csvColumnsFoundLabel": "The first row of your file has:",
+  "csvColumnsFoundNone": "Nothing (the first row is empty)",
+  "csvFirstRowColumnsHint": "The first row must have the column names, spelled as shown in the Import window. Remove any title or blank row above them.",
+  "csvExcelSaveNote": "From Excel: File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\".",
+  "csvCheckRowsLabel": "Imported, but please check these numbers:",
+  "csvRowNumberReadAsMessage": "Row {n}: {column} \"{value}\" read as {number}",
+  "@csvRowNumberReadAsMessage": {
+    "description": "CSV import: a number typed with extra text (\"5.00 PCS\") was read as this number; the user should check the row.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "csvRowNotNumberMessage": "Row {n}: {column} \"{value}\" is not a number, so it was not read",
+  "@csvRowNotNumberMessage": {
+    "description": "CSV import: a cell that should be a number has none; it was treated as blank.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "csvCountProducts": "{count, plural, =1{1 product} other{{count} products}}",
+  "@csvCountProducts": {
+    "description": "CSV import: a number of products, used inside csvWillImportItems / csvImportedItems.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvCountServices": "{count, plural, =1{1 service} other{{count} services}}",
+  "@csvCountServices": {
+    "description": "CSV import: a number of services, used inside csvWillImportItems / csvImportedItems.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csvJoinAnd": "{first} and {second}",
+  "@csvJoinAnd": {
+    "description": "Joins the product and service counts: \"286 products and 1 service\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "csvWillImportItems": "Will import {items}.",
+  "@csvWillImportItems": {
+    "description": "Import preview: what will be saved, e.g. \"286 products and 1 service\".",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "csvImportedItems": "Imported {items} successfully!",
+  "@csvImportedItems": {
+    "description": "After import: what was saved, e.g. \"286 products and 1 service\".",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "csvServicesOnServicesPage": "Services are listed on the Services page.",
+  "csvProductsOnProductsPage": "Products are listed on the Products page."
 }

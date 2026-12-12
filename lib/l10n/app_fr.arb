@@ -1550,5 +1550,20 @@
   "backupKindJson": "Export JSON",
   "backupFormatDatabase": "Base de données",
   "csvRowDuplicateInFileMessage": "Ligne {n} : identique à la ligne {first} de ce fichier — ignorée",
-  "csvRowValueTooLargeMessage": "Ligne {n} : {column} « {value} » est trop grand — ignorée"
+  "csvRowValueTooLargeMessage": "Ligne {n} : {column} « {value} » est trop grand — ignorée",
+  "csvColumnsProblemTitle": "Impossible de lire les colonnes de ce fichier",
+  "csvColumnsFoundLabel": "La première ligne de votre fichier contient :",
+  "csvColumnsFoundNone": "Rien (la première ligne est vide)",
+  "csvFirstRowColumnsHint": "La première ligne doit contenir les noms des colonnes, écrits comme dans la fenêtre Importer. Supprimez toute ligne de titre ou ligne vide au-dessus.",
+  "csvExcelSaveNote": "Depuis Excel : Fichier > Enregistrer sous > Type « CSV UTF-8 (délimité par des virgules) (*.csv) ».",
+  "csvCheckRowsLabel": "Importé, mais vérifiez ces nombres :",
+  "csvRowNumberReadAsMessage": "Ligne {n} : {column} \"{value}\" lu comme {number}",
+  "csvRowNotNumberMessage": "Ligne {n} : {column} \"{value}\" n'est pas un nombre, non lu",
+  "csvCountProducts": "{count, plural, =1{1 produit} other{{count} produits}}",
+  "csvCountServices": "{count, plural, =1{1 service} other{{count} services}}",
+  "csvJoinAnd": "{first} et {second}",
+  "csvWillImportItems": "{items} seront importés.",
+  "csvImportedItems": "{items} importés avec succès !",
+  "csvServicesOnServicesPage": "Les services apparaissent dans la page Services.",
+  "csvProductsOnProductsPage": "Les produits apparaissent dans la page Produits."
 }

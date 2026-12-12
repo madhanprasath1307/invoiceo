@@ -1623,5 +1623,20 @@
   "createInvoicePaymentSaveFailed": "விலைப்பட்டியல் உருவாக்கப்பட்டது, ஆனால் கட்டணத்தைச் சேமிக்க முடியவில்லை: {error}. 'பணம் செலுத்துதல்' மூலம் சேர்க்கவும்.",
   "createInvoicePaymentReceivedLine": "பெறப்பட்டது {received} · மீதம் {balance}",
   "csvRowDuplicateInFileMessage": "வரிசை {n}: இந்தக் கோப்பின் வரிசை {first} போலவே உள்ளது — தவிர்க்கப்பட்டது",
-  "csvRowValueTooLargeMessage": "வரிசை {n}: {column} \"{value}\" மிகப் பெரியது — தவிர்க்கப்பட்டது"
+  "csvRowValueTooLargeMessage": "வரிசை {n}: {column} \"{value}\" மிகப் பெரியது — தவிர்க்கப்பட்டது",
+  "csvColumnsProblemTitle": "இந்தக் கோப்பின் நெடுவரிசைகளைப் படிக்க முடியவில்லை",
+  "csvColumnsFoundLabel": "உங்கள் கோப்பின் முதல் வரிசையில் உள்ளவை:",
+  "csvColumnsFoundNone": "எதுவும் இல்லை (முதல் வரிசை காலியாக உள்ளது)",
+  "csvFirstRowColumnsHint": "முதல் வரிசையில் நெடுவரிசைப் பெயர்கள் Import சாளரத்தில் உள்ளபடியே இருக்க வேண்டும். அவற்றுக்கு மேலே தலைப்பு அல்லது காலி வரிசை இருந்தால் நீக்கவும்.",
+  "csvExcelSaveNote": "Excel-இல்: File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\".",
+  "csvCheckRowsLabel": "இறக்குமதி செய்யப்பட்டது, ஆனால் இந்த எண்களைச் சரிபார்க்கவும்:",
+  "csvRowNumberReadAsMessage": "வரிசை {n}: {column} \"{value}\" என்பது {number} எனப் படிக்கப்பட்டது",
+  "csvRowNotNumberMessage": "வரிசை {n}: {column} \"{value}\" எண் அல்ல, எனவே படிக்கப்படவில்லை",
+  "csvCountProducts": "{count, plural, =1{1 பொருள்} other{{count} பொருட்கள்}}",
+  "csvCountServices": "{count, plural, =1{1 சேவை} other{{count} சேவைகள்}}",
+  "csvJoinAnd": "{first} மற்றும் {second}",
+  "csvWillImportItems": "{items} இறக்குமதி செய்யப்படும்.",
+  "csvImportedItems": "{items} வெற்றிகரமாக இறக்குமதி செய்யப்பட்டன!",
+  "csvServicesOnServicesPage": "சேவைகள் Services பக்கத்தில் இருக்கும்.",
+  "csvProductsOnProductsPage": "பொருட்கள் Products பக்கத்தில் இருக்கும்."
 }

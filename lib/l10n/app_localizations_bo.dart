@@ -5868,4 +5868,79 @@ class AppLocalizationsBo extends AppLocalizations {
   String csvRowValueTooLargeMessage(int n, String column, String value) {
     return 'ཐིག་ཕྲེང་ $n: $column \"$value\" ཆེ་དྲགས་— གོམ་པ་གྱོགས་སོང་།';
   }
+
+  @override
+  String get csvColumnsProblemTitle => 'ཡིག་ཆ་འདིའི་ཀ་ཕྲེང་ཀློག་མ་ཐུབ།';
+
+  @override
+  String get csvColumnsFoundLabel => 'ཁྱེད་ཀྱི་ཡིག་ཆའི་ཐིག་ཕྲེང་དང་པོར་ཡོད་པ།';
+
+  @override
+  String get csvColumnsFoundNone => 'གང་ཡང་མེད། (ཐིག་ཕྲེང་དང་པོ་སྟོང་པ་རེད།)';
+
+  @override
+  String get csvFirstRowColumnsHint =>
+      'ཐིག་ཕྲེང་དང་པོར་ཀ་ཕྲེང་གི་མིང་ Import སྒེའུ་ཁུང་ནང་བཞིན་དགོས། དེའི་གོང་དུ་ཁ་བྱང་ངམ་ཐིག་ཕྲེང་སྟོང་པ་ཡོད་ན་སུབ་རོགས།';
+
+  @override
+  String get csvExcelSaveNote =>
+      'Excel ནས། File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\"།';
+
+  @override
+  String get csvCheckRowsLabel =>
+      'ནང་འདྲེན་བྱས་ཟིན། ཡིན་ནའང་གྲངས་ཀ་འདི་དག་ཞིབ་བཤེར་གནང་རོགས།';
+
+  @override
+  String csvRowNumberReadAsMessage(
+      int n, String column, String value, String number) {
+    return 'ཐིག་ཕྲེང་ $n: $column \"$value\" ནི་ $number ལྟར་ཀློག་སོང་།';
+  }
+
+  @override
+  String csvRowNotNumberMessage(int n, String column, String value) {
+    return 'ཐིག་ཕྲེང་ $n: $column \"$value\" གྲངས་ཀ་མིན་པས་ཀློག་མ་སོང་།';
+  }
+
+  @override
+  String csvCountProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཐོན་ཟོག $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvCountServices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ཞབས་ཞུ $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvJoinAnd(String first, String second) {
+    return '$first དང་ $second';
+  }
+
+  @override
+  String csvWillImportItems(String items) {
+    return '$items ནང་འདྲེན་བྱེད་རྒྱུ།';
+  }
+
+  @override
+  String csvImportedItems(String items) {
+    return '$items ལེགས་པར་ནང་འདྲེན་བྱུང་།';
+  }
+
+  @override
+  String get csvServicesOnServicesPage =>
+      'ཞབས་ཞུ་རྣམས་ Services ཤོག་ངོས་སུ་ཡོད།';
+
+  @override
+  String get csvProductsOnProductsPage =>
+      'ཐོན་ཟོག་རྣམས་ Products ཤོག་ངོས་སུ་ཡོད།';
 }

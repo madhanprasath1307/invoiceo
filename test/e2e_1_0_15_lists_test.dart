@@ -452,6 +452,213 @@ void main() {
   });
 
   // ════════════════════════════════════════════════════════════════════════
+  // Files saved from Excel in other ways (a customer's tab file showed
+  // "CSV missing required column: name"), and numbers typed with units.
+  group('CSV files from Excel (tab, ; and typed numbers)', () {
+    testWidgets('a tab file with units in stock, "1,290.00" costs, a "3/F" price, '
+        'a blank row and an empty last column imports, with notes', (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      await importCsv(tester, 'modernProductImport', 'prod_tabs.csv',
+          'name\thsn_code\tprice\tstock\tpurchase_price\tunit\tunlimited_stock\t\r\n'
+          'RR WIRE .75\t8544\t1390\t5.00 COI\t"1,290.00"\tCOI\t0\t\r\n' // row 2
+          'SWITCH 6A\t\t45\t203 PCS\t31.2.00\tPCS\t0\t\r\n' // row 3
+          '\t\t\t\t\t\t\t\r\n' // row 4: blank
+          'HOLDER\t\t3/F\t10\t\t\t0\t\r\n' // row 5: price not guessed
+          'TAPE\t\t20\tPCS\t12\t\t0\t\r\n'); // row 6: stock has no number
+      expect(find.text('3 new'), findsOneWidget);
+      expect(find.textContaining('Row 4'), findsNothing, reason: 'a blank row is no error');
+      expect(find.textContaining('Row 5: invalid price "3/F" — skipped'), findsOneWidget);
+      expect(find.text('Imported, but please check these numbers:'), findsOneWidget);
+      expect(find.textContaining('Row 2:'), findsNothing,
+          reason: '"5.00 COI" (a unit) and "1,290.00" are ordinary numbers');
+      expect(find.textContaining('Row 3: stock'), findsNothing, reason: '"203 PCS" is 203');
+      expect(find.textContaining('Row 3: purchase_price "31.2.00" read as 31.2'), findsOneWidget);
+      expect(find.textContaining('Row 6: stock "PCS" is not a number, so it was not read'),
+          findsOneWidget);
+      await tester.tap(find.text('Import 3'));
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+
+      final all = await db(tester, ProductService.getAllProducts);
+      expect(all.map((p) => p.name).toList()..sort(), ['RR WIRE .75', 'SWITCH 6A', 'TAPE']);
+      final wire = all.singleWhere((p) => p.name == 'RR WIRE .75');
+      expect(wire.price, 1390);
+      expect(wire.stock, 5);
+      expect(wire.purchasePrice, 1290);
+      expect(wire.hsncode, '8544');
+      expect(wire.unit, 'COI');
+      expect(wire.unlimitedStock, isFalse);
+      expect(all.singleWhere((p) => p.name == 'SWITCH 6A').purchasePrice, 31.2);
+      expect(all.singleWhere((p) => p.name == 'TAPE').stock, 0);
+    });
+
+    testWidgets('a ; file (12,50 for 12.5) imports', (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      await importCsv(tester, 'modernProductImport', 'prod_semicolon.csv',
+          'name;price;stock;tax_rate\nTea;12,50;3;18%\n');
+      expect(find.text('1 new'), findsOneWidget);
+      expect(find.text('Imported, but please check these numbers:'), findsNothing);
+      await tester.tap(find.text('Import 1'));
+      await settle(tester);
+      final tea = (await db(tester, ProductService.getAllProducts)).single;
+      expect(tea.price, 12.5);
+      expect(tea.stock, 3);
+      expect(tea.tax_rate, 18);
+    });
+
+    testWidgets('a file with products and a service says how many of each, '
+        'and where the service is listed', (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      await importCsv(tester, 'modernProductImport', 'prod_mixed_types.csv',
+          'name,price,type\nTea,10,product\nCoffee,12,\nAnnual Support,4999,service\n');
+      expect(find.text('3 new'), findsOneWidget);
+      expect(find.text('Will import 2 products and 1 service.'), findsOneWidget);
+      expect(find.text('Services are listed on the Services page.'), findsOneWidget);
+      await tester.tap(find.text('Import 3'));
+      await settle(tester);
+      expect(
+          find.text('Imported 2 products and 1 service successfully! '
+              'Services are listed on the Services page.'),
+          findsOneWidget);
+      final all = await db(tester, ProductService.getAllProducts);
+      expect(all.singleWhere((p) => p.name == 'Annual Support').type, 'service');
+      expect(all.where((p) => p.type == 'product').length, 2);
+    });
+
+    testWidgets('a service in the duplicates list on the Products page is tagged',
+        (tester) async {
+      await openApp(tester, seed: () async {
+        await ProductService.insertProduct(prod('p-tea', 'Tea', 10));
+        await ProductService.insertProduct(Product(
+            id: 's-sup', name: 'Annual Support', description: '', price: 4999,
+            stock: 0, hsncode: '998314', tax_rate: 18, unlimitedStock: true,
+            priceIncludesTax: false, purchasePrice: 0, type: 'service', unit: ''));
+      });
+      await nav(tester, 'Products');
+      await importCsv(tester, 'modernProductImport', 'prod_dup_types.csv',
+          'name,price,type\nTea,11,product\nAnnual Support,5000,service\n');
+      expect(find.text('2 duplicates'), findsOneWidget);
+      final dialog = find.byType(AlertDialog);
+      expect(find.descendant(of: dialog, matching: find.text('Service')), findsOneWidget,
+          reason: 'only the service row is tagged');
+      expect(find.descendant(of: dialog, matching: find.text('Product')), findsNothing);
+    });
+
+    testWidgets('a products-only file keeps the usual wording', (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      await importCsv(tester, 'modernProductImport', 'prod_only.csv',
+          'name,price\nTea,10\n');
+      expect(find.text('Will import 1 product.'), findsOneWidget);
+      expect(find.text('Services are listed on the Services page.'), findsNothing);
+      await tester.tap(find.text('Import 1'));
+      await settle(tester);
+      expect(find.text('Imported 1 product successfully!'), findsOneWidget);
+    });
+
+    testWidgets('a normal comma file with commas inside quotes is read as before',
+        (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      await importCsv(tester, 'modernProductImport', 'prod_comma.csv',
+          'name,price,description,hsn_code\n"Wire, red",10,"0.5 watt; pink, green",0401\n');
+      expect(find.text('1 new'), findsOneWidget);
+      await tester.tap(find.text('Import 1'));
+      await settle(tester);
+      final w = (await db(tester, ProductService.getAllProducts)).single;
+      expect(w.name, 'Wire, red');
+      expect(w.description, '0.5 watt; pink, green');
+      expect(w.hsncode, '0401', reason: 'the leading 0 is kept');
+    });
+
+    testWidgets('overwrite: a stock with no number keeps the saved stock', (tester) async {
+      await openApp(tester, seed: () async {
+        await ProductService.insertProduct(prod('p-tea', 'Tea', 10, stock: 40));
+      });
+      await nav(tester, 'Products');
+      await importCsv(tester, 'modernProductImport', 'prod_keep.csv',
+          'name\tprice\tstock\nTea\t11\tN/A\n');
+      expect(find.textContaining('Row 2: stock "N/A" is not a number'), findsOneWidget);
+      await tester.tap(find.text('Overwrite All'));
+      await tester.pump();
+      await tester.tap(find.text('Import 1'));
+      await settle(tester);
+      final tea = (await db(tester, ProductService.getAllProducts)).single;
+      expect(tea.price, 11);
+      expect(tea.stock, 40, reason: 'not wiped to 0');
+    });
+
+    testWidgets('a title row above the column names: a window shows what the first row has',
+        (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      picker.path = writeCsv('prod_title.csv',
+          'LUCKY ELECTRICALS STOCK LIST,,\nname,price,stock\nTea,10,5\n');
+      await tester.tap(find.byKey(const ValueKey('modernProductImport')));
+      await settle(tester);
+      await tester.tap(find.text('Choose File'));
+      await settle(tester);
+      expect(find.text("Can't read the columns of this file"), findsOneWidget);
+      expect(find.text('CSV missing required column: "name"'), findsOneWidget);
+      expect(find.text('The first row of your file has:'), findsOneWidget);
+      expect(find.text('LUCKY ELECTRICALS STOCK LIST'), findsOneWidget);
+      expect(find.textContaining('CSV UTF-8 (Comma delimited) (*.csv)'), findsWidgets);
+      await tester.tap(find.text('OK'));
+      await settle(tester);
+      expect(find.text("Can't read the columns of this file"), findsNothing);
+      expect(await db(tester, ProductService.getAllProducts), isEmpty);
+    });
+
+    testWidgets('the Import window tells how to save from Excel', (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      await tester.tap(find.byKey(const ValueKey('modernProductImport')));
+      await settle(tester);
+      expect(
+          find.text('From Excel: File > Save As > Save as type '
+              '"CSV UTF-8 (Comma delimited) (*.csv)".'),
+          findsOneWidget);
+    });
+
+    testWidgets('customers: a tab file imports, phone keeps its leading 0', (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Customers');
+      await importCsv(tester, 'modernCustomerImport', 'cust_tabs.csv',
+          'name\tphone\taddress\r\nRavi Stores\t09876543210\tMain Rd, Pune\r\n\t\t\r\n');
+      expect(find.text('1 new'), findsOneWidget);
+      expect(find.textContaining('Row 3'), findsNothing, reason: 'a blank row is no error');
+      await tester.tap(find.text('Import 1'));
+      await settle(tester);
+      final c = (await db(tester, CustomerService.getAllCustomers)).single;
+      expect(c.name, 'Ravi Stores');
+      expect(c.phone, '09876543210');
+      expect(c.address, 'Main Rd, Pune');
+    });
+
+    testWidgets('a UTF-16 "Unicode Text" file from Excel imports', (tester) async {
+      await openApp(tester);
+      await nav(tester, 'Products');
+      final units = 'name\tprice\r\nचाय पत्ती\t120\r\n'.codeUnits;
+      final f = File('${tmp.path}/prod_utf16.csv')
+        ..writeAsBytesSync([0xFF, 0xFE, for (final u in units) ...[u & 0xFF, u >> 8]]);
+      picker.path = f.path;
+      await tester.tap(find.byKey(const ValueKey('modernProductImport')));
+      await settle(tester);
+      await tester.tap(find.text('Choose File'));
+      await settle(tester);
+      expect(find.text('1 new'), findsOneWidget);
+      await tester.tap(find.text('Import 1'));
+      await settle(tester);
+      final p = (await db(tester, ProductService.getAllProducts)).single;
+      expect(p.name, 'चाय पत्ती');
+      expect(p.price, 120);
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
   group('Invoices list search by the bill number', () {
     Future<void> seedTwo() async {
       await ProductService.insertProduct(soap);

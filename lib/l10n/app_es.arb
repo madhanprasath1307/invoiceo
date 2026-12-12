@@ -1550,5 +1550,20 @@
   "backupKindJson": "Exportación JSON",
   "backupFormatDatabase": "Base de datos",
   "csvRowDuplicateInFileMessage": "Fila {n}: igual que la fila {first} de este archivo — omitida",
-  "csvRowValueTooLargeMessage": "Fila {n}: {column} \"{value}\" es demasiado grande — omitida"
+  "csvRowValueTooLargeMessage": "Fila {n}: {column} \"{value}\" es demasiado grande — omitida",
+  "csvColumnsProblemTitle": "No se pueden leer las columnas de este archivo",
+  "csvColumnsFoundLabel": "La primera fila de su archivo contiene:",
+  "csvColumnsFoundNone": "Nada (la primera fila está vacía)",
+  "csvFirstRowColumnsHint": "La primera fila debe tener los nombres de las columnas, escritos como en la ventana Importar. Quite cualquier fila de título o fila vacía encima de ellos.",
+  "csvExcelSaveNote": "Desde Excel: Archivo > Guardar como > Tipo \"CSV UTF-8 (delimitado por comas) (*.csv)\".",
+  "csvCheckRowsLabel": "Importado, pero revise estos números:",
+  "csvRowNumberReadAsMessage": "Fila {n}: {column} \"{value}\" se leyó como {number}",
+  "csvRowNotNumberMessage": "Fila {n}: {column} \"{value}\" no es un número, no se leyó",
+  "csvCountProducts": "{count, plural, =1{1 producto} other{{count} productos}}",
+  "csvCountServices": "{count, plural, =1{1 servicio} other{{count} servicios}}",
+  "csvJoinAnd": "{first} y {second}",
+  "csvWillImportItems": "Se importarán {items}.",
+  "csvImportedItems": "¡{items} importados con éxito!",
+  "csvServicesOnServicesPage": "Los servicios aparecen en la página Servicios.",
+  "csvProductsOnProductsPage": "Los productos aparecen en la página Productos."
 }

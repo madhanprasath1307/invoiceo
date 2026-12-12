@@ -5965,4 +5965,81 @@ class AppLocalizationsEs extends AppLocalizations {
   String csvRowValueTooLargeMessage(int n, String column, String value) {
     return 'Fila $n: $column \"$value\" es demasiado grande — omitida';
   }
+
+  @override
+  String get csvColumnsProblemTitle =>
+      'No se pueden leer las columnas de este archivo';
+
+  @override
+  String get csvColumnsFoundLabel => 'La primera fila de su archivo contiene:';
+
+  @override
+  String get csvColumnsFoundNone => 'Nada (la primera fila está vacía)';
+
+  @override
+  String get csvFirstRowColumnsHint =>
+      'La primera fila debe tener los nombres de las columnas, escritos como en la ventana Importar. Quite cualquier fila de título o fila vacía encima de ellos.';
+
+  @override
+  String get csvExcelSaveNote =>
+      'Desde Excel: Archivo > Guardar como > Tipo \"CSV UTF-8 (delimitado por comas) (*.csv)\".';
+
+  @override
+  String get csvCheckRowsLabel => 'Importado, pero revise estos números:';
+
+  @override
+  String csvRowNumberReadAsMessage(
+      int n, String column, String value, String number) {
+    return 'Fila $n: $column \"$value\" se leyó como $number';
+  }
+
+  @override
+  String csvRowNotNumberMessage(int n, String column, String value) {
+    return 'Fila $n: $column \"$value\" no es un número, no se leyó';
+  }
+
+  @override
+  String csvCountProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvCountServices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count servicios',
+      one: '1 servicio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvJoinAnd(String first, String second) {
+    return '$first y $second';
+  }
+
+  @override
+  String csvWillImportItems(String items) {
+    return 'Se importarán $items.';
+  }
+
+  @override
+  String csvImportedItems(String items) {
+    return '¡$items importados con éxito!';
+  }
+
+  @override
+  String get csvServicesOnServicesPage =>
+      'Los servicios aparecen en la página Servicios.';
+
+  @override
+  String get csvProductsOnProductsPage =>
+      'Los productos aparecen en la página Productos.';
 }

@@ -5632,4 +5632,75 @@ class AppLocalizationsZh extends AppLocalizations {
   String csvRowValueTooLargeMessage(int n, String column, String value) {
     return '第 $n 行：$column“$value”过大 — 已跳过';
   }
+
+  @override
+  String get csvColumnsProblemTitle => '无法读取此文件的列';
+
+  @override
+  String get csvColumnsFoundLabel => '您文件的第一行内容：';
+
+  @override
+  String get csvColumnsFoundNone => '无（第一行为空）';
+
+  @override
+  String get csvFirstRowColumnsHint => '第一行必须是列名，拼写与导入窗口中所示一致。请删除列名上方的标题行或空行。';
+
+  @override
+  String get csvExcelSaveNote =>
+      '在 Excel 中：文件 > 另存为 > 保存类型选择“CSV UTF-8（逗号分隔）(*.csv)”。';
+
+  @override
+  String get csvCheckRowsLabel => '已导入，但请检查这些数字：';
+
+  @override
+  String csvRowNumberReadAsMessage(
+      int n, String column, String value, String number) {
+    return '第 $n 行：$column \"$value\" 读取为 $number';
+  }
+
+  @override
+  String csvRowNotNumberMessage(int n, String column, String value) {
+    return '第 $n 行：$column \"$value\" 不是数字，未读取';
+  }
+
+  @override
+  String csvCountProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个产品',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvCountServices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个服务',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvJoinAnd(String first, String second) {
+    return '$first和$second';
+  }
+
+  @override
+  String csvWillImportItems(String items) {
+    return '将导入$items。';
+  }
+
+  @override
+  String csvImportedItems(String items) {
+    return '已成功导入$items！';
+  }
+
+  @override
+  String get csvServicesOnServicesPage => '服务显示在“服务”页面。';
+
+  @override
+  String get csvProductsOnProductsPage => '产品显示在“产品”页面。';
 }

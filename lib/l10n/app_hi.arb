@@ -1550,5 +1550,20 @@
   "backupKindJson": "JSON निर्यात",
   "backupFormatDatabase": "डेटाबेस",
   "csvRowDuplicateInFileMessage": "पंक्ति {n}: इस फ़ाइल की पंक्ति {first} जैसी ही — छोड़ी गई",
-  "csvRowValueTooLargeMessage": "पंक्ति {n}: {column} \"{value}\" बहुत बड़ा है — छोड़ी गई"
+  "csvRowValueTooLargeMessage": "पंक्ति {n}: {column} \"{value}\" बहुत बड़ा है — छोड़ी गई",
+  "csvColumnsProblemTitle": "इस फ़ाइल के कॉलम पढ़े नहीं जा सके",
+  "csvColumnsFoundLabel": "आपकी फ़ाइल की पहली पंक्ति में है:",
+  "csvColumnsFoundNone": "कुछ नहीं (पहली पंक्ति खाली है)",
+  "csvFirstRowColumnsHint": "पहली पंक्ति में कॉलम के नाम होने चाहिए, ठीक वैसे ही जैसे Import विंडो में लिखे हैं। उनके ऊपर कोई शीर्षक या खाली पंक्ति हो तो हटा दें।",
+  "csvExcelSaveNote": "Excel से: File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\"।",
+  "csvCheckRowsLabel": "इम्पोर्ट हो गए, लेकिन ये संख्याएँ जाँच लें:",
+  "csvRowNumberReadAsMessage": "पंक्ति {n}: {column} \"{value}\" को {number} पढ़ा गया",
+  "csvRowNotNumberMessage": "पंक्ति {n}: {column} \"{value}\" संख्या नहीं है, इसलिए पढ़ा नहीं गया",
+  "csvCountProducts": "{count, plural, =1{1 उत्पाद} other{{count} उत्पाद}}",
+  "csvCountServices": "{count, plural, =1{1 सेवा} other{{count} सेवाएं}}",
+  "csvJoinAnd": "{first} और {second}",
+  "csvWillImportItems": "{items} आयात किए जाएंगे।",
+  "csvImportedItems": "{items} सफलतापूर्वक आयात किए गए!",
+  "csvServicesOnServicesPage": "सेवाएं Services पेज पर दिखती हैं।",
+  "csvProductsOnProductsPage": "उत्पाद Products पेज पर दिखते हैं।"
 }

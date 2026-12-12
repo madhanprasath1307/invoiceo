@@ -5866,4 +5866,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String csvRowValueTooLargeMessage(int n, String column, String value) {
     return 'Row $n: $column \"$value\" is too large — skipped';
   }
+
+  @override
+  String get csvColumnsProblemTitle => 'Can\'t read the columns of this file';
+
+  @override
+  String get csvColumnsFoundLabel => 'The first row of your file has:';
+
+  @override
+  String get csvColumnsFoundNone => 'Nothing (the first row is empty)';
+
+  @override
+  String get csvFirstRowColumnsHint =>
+      'The first row must have the column names, spelled as shown in the Import window. Remove any title or blank row above them.';
+
+  @override
+  String get csvExcelSaveNote =>
+      'From Excel: File > Save As > Save as type \"CSV UTF-8 (Comma delimited) (*.csv)\".';
+
+  @override
+  String get csvCheckRowsLabel => 'Imported, but please check these numbers:';
+
+  @override
+  String csvRowNumberReadAsMessage(
+      int n, String column, String value, String number) {
+    return 'Row $n: $column \"$value\" read as $number';
+  }
+
+  @override
+  String csvRowNotNumberMessage(int n, String column, String value) {
+    return 'Row $n: $column \"$value\" is not a number, so it was not read';
+  }
+
+  @override
+  String csvCountProducts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvCountServices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count services',
+      one: '1 service',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String csvJoinAnd(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String csvWillImportItems(String items) {
+    return 'Will import $items.';
+  }
+
+  @override
+  String csvImportedItems(String items) {
+    return 'Imported $items successfully!';
+  }
+
+  @override
+  String get csvServicesOnServicesPage =>
+      'Services are listed on the Services page.';
+
+  @override
+  String get csvProductsOnProductsPage =>
+      'Products are listed on the Products page.';
 }

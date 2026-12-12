@@ -1550,5 +1550,20 @@
   "backupKindJson": "JSON 导出",
   "backupFormatDatabase": "数据库",
   "csvRowDuplicateInFileMessage": "第 {n} 行：与本文件第 {first} 行重复 — 已跳过",
-  "csvRowValueTooLargeMessage": "第 {n} 行：{column}“{value}”过大 — 已跳过"
+  "csvRowValueTooLargeMessage": "第 {n} 行：{column}“{value}”过大 — 已跳过",
+  "csvColumnsProblemTitle": "无法读取此文件的列",
+  "csvColumnsFoundLabel": "您文件的第一行内容：",
+  "csvColumnsFoundNone": "无（第一行为空）",
+  "csvFirstRowColumnsHint": "第一行必须是列名，拼写与导入窗口中所示一致。请删除列名上方的标题行或空行。",
+  "csvExcelSaveNote": "在 Excel 中：文件 > 另存为 > 保存类型选择“CSV UTF-8（逗号分隔）(*.csv)”。",
+  "csvCheckRowsLabel": "已导入，但请检查这些数字：",
+  "csvRowNumberReadAsMessage": "第 {n} 行：{column} \"{value}\" 读取为 {number}",
+  "csvRowNotNumberMessage": "第 {n} 行：{column} \"{value}\" 不是数字，未读取",
+  "csvCountProducts": "{count, plural, other{{count} 个产品}}",
+  "csvCountServices": "{count, plural, other{{count} 个服务}}",
+  "csvJoinAnd": "{first}和{second}",
+  "csvWillImportItems": "将导入{items}。",
+  "csvImportedItems": "已成功导入{items}！",
+  "csvServicesOnServicesPage": "服务显示在“服务”页面。",
+  "csvProductsOnProductsPage": "产品显示在“产品”页面。"
 }

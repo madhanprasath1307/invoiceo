@@ -4,7 +4,9 @@ import 'dart:math' as math;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiceo/providers/repositories.dart';
+import 'package:invoiceo/utils/csv_import.dart';
 import 'package:invoiceo/utils/formatters.dart';
+import 'package:invoiceo/widgets/csv_columns_problem_dialog.dart';
 import 'package:invoiceo/common/common.dart';
 import 'package:invoiceo/common/supported_currencies.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +23,6 @@ import 'package:invoiceo/layouts/modern/modern_page_header.dart';
 import 'package:invoiceo/widgets/customer_info_button.dart';
 import 'package:invoiceo/widgets/fit_text.dart';
 import 'package:uuid/uuid.dart';
-import 'package:csv/csv.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'dart:io';
@@ -608,7 +609,10 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
                 Text(
                   AppLocalizations.of(context)!.customerMgmtCsvFormatInstructionMessage,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
+                // Up top, not below the table: most files come from Excel.
+                _ruleNote(context, Icons.table_view_outlined, AppLocalizations.of(context)!.csvExcelSaveNote),
+                const SizedBox(height: 6),
                 // Columns table
                 Table(
                   border: TableBorder.all(color: Theme.of(context).colorScheme.outlineVariant, borderRadius: BorderRadius.circular(6)),
@@ -723,46 +727,46 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
     var progressDialogShown = false;
     try {
       final bytes = await File(result.files.single.path!).readAsBytes();
-      // Strip UTF-8 BOM if present
-      final content = utf8.decode(
-        bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF
-            ? bytes.sublist(3)
-            : bytes,
-      );
-
-      // Windows line ends (\r\n) become \n so rows never merge, and every cell
-      // stays text so phone numbers keep a leading 0 or '+'.
-      final rows = const CsvToListConverter(eol: '\n', shouldParseNumbers: false)
-          .convert(content.replaceAll('\r\n', '\n'));
-      if (rows.isEmpty) {
+      // Comma, tab or ; between columns (Excel's "Text (Tab delimited)" and
+      // ";" CSVs too), UTF-8 / UTF-16 / Windows text. Every cell stays text so
+      // phone numbers keep a leading 0 or '+'.
+      final table = parseCsvTable(decodeCsvBytes(bytes));
+      final rows = table.rows;
+      if (rows.isEmpty || rows.every(isBlankCsvRow)) {
         _showSnackBar(l10n.customerMgmtCsvEmptyMessage, isError: true);
         if(!mounted) return;
         setState(() => _isLoading = false);
         return;
       }
 
-      // Parse and validate headers
-      final headers = rows.first.map((h) => h.toString().trim().toLowerCase()).toList();
-      if (!headers.contains('name')) {
-        _showSnackBar(l10n.customerMgmtCsvMissingNameColumnMessage, isError: true);
-        if(!mounted) return;
+      // Parse and validate headers. A column with no name (Excel's stray
+      // empty column) is ignored.
+      final headers = table.headers;
+
+      Future<void> columnsProblem(String problem) async {
         setState(() => _isLoading = false);
+        await showCsvColumnsProblemDialog(context, problem: problem, firstRow: rows.first);
+      }
+
+      if (!headers.contains('name')) {
+        await columnsProblem(l10n.customerMgmtCsvMissingNameColumnMessage);
         return;
       }
       for (final col in headers) {
-        if (!_csvHeaders.contains(col)) {
-          _showSnackBar(l10n.customerMgmtUnknownColumnMessage(col, _csvHeaders.join(', ')), isError: true);
-          if(!mounted) return;
-          setState(() => _isLoading = false);
+        if (col.isNotEmpty && !_csvHeaders.contains(col)) {
+          await columnsProblem(l10n.customerMgmtUnknownColumnMessage(col, _csvHeaders.join(', ')));
           return;
         }
       }
 
+      // Row numbers stay as in the file (row 1 = the column names); blank
+      // rows are skipped below without an error.
       final dataRows = rows.skip(1).toList();
+      final filledRows = dataRows.where((r) => !isBlankCsvRow(r)).length;
 
       // Hard limit
-      if (dataRows.length > _csvMaxRows) {
-        _showSnackBar(l10n.customerMgmtCsvTooManyRowsMessage(dataRows.length, _csvMaxRows), isError: true);
+      if (filledRows > _csvMaxRows) {
+        _showSnackBar(l10n.customerMgmtCsvTooManyRowsMessage(filledRows, _csvMaxRows), isError: true);
         if(!mounted) return;
         setState(() => _isLoading = false);
         return;
@@ -817,6 +821,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
       for (int i = 0; i < dataRows.length; i++) {
         final row = dataRows[i];
         progress.value = i + 1;
+        if (isBlankCsvRow(row)) continue;
         final name = getField(row, 'name');
         if (name.isEmpty) {
           errors.add(l10n.customerMgmtRowMissingNameMessage(i + 2));
