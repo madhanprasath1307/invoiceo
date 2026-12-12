@@ -22,6 +22,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The Flutter setup step unzips the SDK with `unzip`, which the
+      # windows-2022 image no longer has (Dec 2026: "unzip: command not found").
+      - name: Install unzip
+        shell: bash
+        run: command -v unzip || choco install unzip -y --no-progress
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
