@@ -35,7 +35,7 @@ RELEASE_ISO = '2026-12-12'
 # a single page its own date. Privacy/terms keep their policy date (RELEASE_ISO).
 SITE_UPDATED_ISO = '2026-11-03'
 # The privacy policy's own "Last updated" date: set it whenever the policy text changes (here: the download form).
-PRIVACY_ISO = '2026-12-09'   # 9 Dec 2026: backups in your own Google Drive / OneDrive
+PRIVACY_ISO = '2026-12-17'   # 17 Dec 2026: the video review on the home pages (YouTube loads only after play)
 # The cookie box (Google Analytics only after Accept, a "Cookie settings" footer link and the matching Privacy wording).
 # The code stays in site.js. False = analytics runs for everyone, as before, and no box is shown. Set True to bring the box back,
 # then rebuild: this switches the box, the footer link and the Privacy text together. (Visitors from the EU/UK should be asked.)
@@ -47,6 +47,10 @@ PAGE_UPDATED = {'privacy.html': max(RELEASE_ISO, PRIVACY_ISO)}
 # 9 Dec 2026: the Backup and data security page, and the "no cloud" lines on these pages now mention backups in your own Google Drive / OneDrive.
 BACKUP_ISO = '2026-12-09'
 PAGE_UPDATED.update({f: BACKUP_ISO for f in ('index.html', 'how-it-works.html', 'about.html', 'compare.html', 'faq.html')})
+# 17 Dec 2026: the video review section on the three home pages.
+VIDEO_ISO = '2026-12-17'
+# max(): these pages also show the version, so a later release still moves their date forward.
+PAGE_UPDATED.update({f: max(RELEASE_ISO, VIDEO_ISO) for f in ('index.html', 'ta.html', 'hi.html')})
 PAGE_MODIFIED = {}  # filled by page(): filename -> dateModified, reused by the sitemap
 COFFEE = 'https://buymeacoffee.com/madcreations'
 GH = 'https://github.com/madhanprasath1307/invoiceo'
@@ -971,6 +975,52 @@ HOME_EXTRA = {'en': {'compare': compare_home}}
 HOME_ORDER = ['hero', 'facts', 'why', 'compare', 'how', 'features', 'shots', 'who', 'lang', 'download', 'cta']
 
 
+# ── Video review on the home pages ────────────────────────────────────────────
+# An independent review on YouTube (Hindi, by the channel "Accounting Software Solutions", 26 Nov 2026).
+# Nothing is loaded from YouTube until the visitor presses play: the picture before that is our own
+# dashboard screenshot, and site.js then swaps in the youtube-nocookie.com player. Without JS the
+# picture and the chapter links simply open the video on YouTube. Words: 'video' in tool/site_text/*.py.
+YT = {'id': 'dkD1VpBtLrs',
+      'title': '100% FREE BILLING SOFTWARE FOR LIFETIME | No Renewal, No AMC, Unlimited Billing!',
+      'channel': 'Accounting Software Solutions', 'channel_url': 'https://www.youtube.com/@AccountingSoftwareSolutions',
+      'uploaded': '2026-11-26', 'duration': 'PT8M39S', 'length': '8:39',
+      # Stop at 7:46, right after the "simple, no renewal, offline" summary, so the closing pitch for the
+      # creator's own paid services is not played on our page: site.js pauses the player there even when
+      # the visitor drags the timeline past it (YouTube's own end= only stops normal playback). None = play to the end.
+      'end': 466}
+YT_WATCH = 'https://www.youtube.com/watch?v=' + YT['id']
+
+
+def mmss(sec):
+    return f'{sec // 60}:{sec % 60:02d}'
+
+
+def video_section(lang):
+    """The "Watch Invoiceo in action" block: our own poster with a play button, chapter links and a note."""
+    v = TEXT[lang]['video']
+    name = shot_file('dashboard', lang)
+    img = asset(f'assets/images/screens/{name}-1280.jpg') if small_copy(name) else asset(f'assets/images/screens/{name}.png')
+    play = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
+    end = f' data-end="{YT["end"]}"' if YT.get('end') else ''
+    poster = (f'<div class="vid-frame" data-vid="{YT["id"]}"{end} data-title="{esc(v["frame_title"])}">'
+              f'<a class="vid-poster" href="{YT_WATCH}" target="_blank" rel="noopener" aria-label="{esc(v["play"])}: “{esc(v["poster_title"])}”, {YT["channel"]} (YouTube, {esc(v["lang_note"])})">'
+              f'<img src="{img}" width="1280" height="800" alt="" loading="lazy" decoding="async">'
+              f'<span class="vid-shade"></span>'
+              f'<span class="vid-top"><span class="vid-tag vid-yt">YouTube</span><span class="vid-tag">{v["lang_note"]} · {v["minutes"]}</span></span>'
+              f'<span class="vid-play">{play}</span>'
+              f'<span class="vid-cap"><b>“{v["poster_title"]}”</b><span>{YT["channel"]}</span></span></a></div>')
+    chapters = ''.join(f'<li><a class="vid-ch" href="{YT_WATCH}&amp;t={t}s" target="_blank" rel="noopener" data-start="{t}">'
+                       f'<span class="vid-t">{mmss(t)}</span><span>{label}</span></a></li>' for t, label in v['chapters'])
+    meta = (f'<p class="vid-meta"><span>{v["by"]}</span><span>{v["views"]}</span>'
+            f'<a href="{YT_WATCH}" target="_blank" rel="noopener">{v["watch_on"]} ↗</a></p>')
+    side = (f'<aside class="vid-side" aria-labelledby="vid-ch-title"><h3 id="vid-ch-title">{v["chapters_title"]}</h3>'
+            f'<ol class="vid-chapters">{chapters}</ol><p class="vid-note">{v["note"]}</p></aside>')
+    head = section_head(v['eyebrow'], v['title'], v['lead'], 'video-title')
+    return section(f'<div class="vid-band">{head}<div class="vid-grid">'
+                   f'<div class="vid-main">{poster}{meta}</div>{side}</div></div>',
+                   'video', 'section-video', 'video-title')
+
+
 def shot_file(name, lang):
     """The app screenshot for a language: <name>-<lang>.png when it exists (the app shown in that language), else <name>.png."""
     if lang != 'en' and os.path.exists(os.path.join(SCREENS, f'{name}-{lang}.png')):
@@ -994,6 +1044,7 @@ def home_sections(lang):
         <a class="btn btn-primary btn-lg" href="#download" data-os-download><span data-os-icon>{icon('download')}</span><span data-os-label>{h['dl_label']}</span></a>
         {btn(h['features_btn'], '#features', 'secondary', 'lg')}
       </div>
+      <a class="hero-video" href="#video"><i class="hv-thumb" aria-hidden="true"><b><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></b><em>{T['video']['minutes']}</em></i><span class="hv-text"><b>{T['video']['hero_link']}</b><small>{T['video']['hero_sub']}</small></span></a>
       {hero_send(lang)}
       <div class="dl-live" data-dl-live hidden role="group" aria-label="{h['dl_live']['aria']}" data-live-label="{h['dl_live']['live']}" data-sofar-label="{h['dl_live']['sofar']}">
         <div class="dl-live-top"><span class="dl-live-tag"><i class="dl-dot" aria-hidden="true"></i><b data-dl-tag>{h['dl_live']['live']}</b></span><span class="dl-live-note">{h['dl_live']['note']}</span></div>
@@ -1095,6 +1146,7 @@ def home_sections(lang):
     </div>
   </div>
 </section>"""
+    sec['video'] = video_section(lang)
     sec.update(HOME_EXTRA.get(lang, {}))
     return sec
 
@@ -1104,8 +1156,11 @@ for _lang in HOME_LANGS:
     _sec = home_sections(_lang)
     if _lang == 'en':
         EN, EN_HOME = _T, _sec          # the English text and sections, for the AI-summary files at the end
+    # The video goes right after the section its text names ('how' in English and Tamil; higher up, after 'facts', on the Hindi page).
+    _order = [k for k in HOME_ORDER if k != 'video']
+    _order.insert(_order.index(_T['video']['after']) + 1, 'video')
     page(HOMES[_lang], _T['page']['title'], _T['page']['description'], 'home',
-         '\n\n'.join(_sec[k] for k in HOME_ORDER if k in _sec),
+         '\n\n'.join(_sec[k] for k in _order if k in _sec),
          lang=_lang,
          jsonld=[software_ld(_T['page']['jsonld_description'], _T['features']['groups'], lambda n, _l=_lang: shot_file(n, _l)),
                  WEBSITE_LD, nav_ld(_lang)])
@@ -1991,7 +2046,7 @@ def legalize(title, lead, chips, body, iso=RELEASE_ISO):
 </section>''')
 
 # ───────────────────────────────── Privacy ─────────────────────────────────
-ANALYTICS_BULLET = ('''<li><b>Analytics.</b> This website can use Google Analytics to count visits and see which pages and download buttons are used, <b>but only if you press Accept</b> in the cookie box. If you press Decline, or do not answer, no analytics script is loaded and no analytics cookie is set. When you accept, Google Analytics sets cookies in your browser; we have turned off its advertising features, and we use it only to improve the site. You can change your choice at any time with <b>Cookie settings</b> in the footer, and declining removes the analytics cookies. Your choice is remembered in your browser (local storage on this site), which is necessary for the box to work.</li>''' if CONSENT_BANNER else '''<li><b>Analytics.</b> This website uses Google Analytics to count visits and see which pages and download buttons are used. It sets cookies in your browser for this. Google Analytics does not store IP addresses, and we have turned off its advertising features. We use it only to improve the site. You can block these cookies in your browser settings.</li>''')
+ANALYTICS_BULLET = ('''<li><b>Analytics.</b> This website can use Google Analytics to count visits and see which pages, download buttons and videos are used, <b>but only if you press Accept</b> in the cookie box. If you press Decline, or do not answer, no analytics script is loaded and no analytics cookie is set. When you accept, Google Analytics sets cookies in your browser; we have turned off its advertising features, and we use it only to improve the site. You can change your choice at any time with <b>Cookie settings</b> in the footer, and declining removes the analytics cookies. Your choice is remembered in your browser (local storage on this site), which is necessary for the box to work.</li>''' if CONSENT_BANNER else '''<li><b>Analytics.</b> This website uses Google Analytics to count visits and see which pages, download buttons and videos are used. It sets cookies in your browser for this. Google Analytics does not store IP addresses, and we have turned off its advertising features. We use it only to improve the site. You can block these cookies in your browser settings.</li>''')
 privacy_body = page_head('Legal', 'Privacy policy', f'Last updated: {date_tag(max(RELEASE_ISO, PRIVACY_ISO))}') + f'''
 
 <section class="page-body">
@@ -2015,6 +2070,7 @@ privacy_body = page_head('Legal', 'Privacy policy', f'Last updated: {date_tag(ma
       <li><b>Hosting.</b> This site is hosted on GitHub Pages. GitHub may record technical information such as your IP address when you visit, as described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Privacy Statement</a>. Installers are downloaded from GitHub as well.</li>
       <li><b>Fonts.</b> The text font (Manrope), the heading font (Fraunces), and Noto Sans Tamil or Noto Sans Devanagari on the Tamil and Hindi pages, are hosted on this website. Your browser does not contact Google to load them.</li>
       <li><b>Forms.</b> Our support, customization and feedback forms are Google Forms. What you type into them (such as your name, email, phone number and message) is sent to our Google account so that we can reply. Google’s handling of it is described in the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. The customization page shows its form on the page, so opening that page loads content from Google, which may set cookies. If you would rather not, the other pages only link to the forms and load nothing from Google until you open one.</li>
+      <li><b>Video.</b> The home pages show a video review of {NAME} that is hosted on YouTube. Nothing is loaded from YouTube until you press play: the picture you see before that is our own. When you press play, the video plays from youtube-nocookie.com (YouTube’s privacy-enhanced mode), which may record technical information such as your IP address and may still store information in your browser. Google’s handling of it is described in the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</li>
       {ANALYTICS_BULLET}
       <li><b>Email and WhatsApp.</b> If you contact us, we keep the conversation so that we can help you and follow up.</li>
       <li><b>The download form.</b> Before a download starts, the website asks for your email or your phone / WhatsApp number (one is enough). The next section explains what happens to it.</li>
