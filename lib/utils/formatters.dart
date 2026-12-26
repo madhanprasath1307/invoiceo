@@ -33,6 +33,44 @@ String buildQuotedCsv(List<List<dynamic>> rows) {
 }
 
 class AppFormatters {
+  /// A tax percent as text for an input or a setting: "18.0", "2.5", "0.25"
+  /// (3 decimals at most; one decimal used to turn 0.25 into 0.3).
+  static String taxRateText(num percent) =>
+      ((percent * 1000).round() / 1000).toString();
+
+  /// The same rate as it is shown and printed: "18", "2.5", "0.125".
+  static String taxRateLabel(num percent) => percent
+      .toStringAsFixed(3)
+      .replaceFirst(RegExp(r'\.?0+$'), '');
+
+  /// A tax percent box: digits and one decimal mark ("2.5", or "2,5" as some
+  /// people type it), at most 3 decimals. A key that does not fit is ignored
+  /// and what was typed stays.
+  static final TextInputFormatter taxRateInput =
+      TextInputFormatter.withFunction((oldValue, newValue) =>
+          RegExp(r'^\d{0,3}([.,]\d{0,3})?$').hasMatch(newValue.text)
+              ? newValue
+              : oldValue);
+
+  /// A price box: digits, one dot and 2 decimals. A comma, a space or a
+  /// currency sign is left out ("1,500" is 1500), and a key that does not fit
+  /// is ignored. It used to empty the box, so "1,500" was saved as 500.
+  static final TextInputFormatter priceInput =
+      TextInputFormatter.withFunction((oldValue, newValue) {
+    String clean(String t) => t.replaceAll(RegExp(r'[^0-9.]'), '');
+    final text = clean(newValue.text);
+    if (!RegExp(r'^\d*\.?\d{0,2}$').hasMatch(text)) return oldValue;
+    if (text == newValue.text) return newValue;
+    final at = newValue.selection.end;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(
+          offset: at < 0
+              ? text.length
+              : clean(newValue.text.substring(0, at)).length),
+    );
+  });
+
   /// Amount, price, quantity and discount inputs: at most 10 digits before
   /// the decimal point. A mistyped huge value used to freeze the charts.
   /// Commas group thousands; a leading minus does not count.

@@ -5990,4 +5990,11 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get csvProductsOnProductsPage =>
       'उत्पादनहरू Products पृष्ठमा देखिन्छन्।';
+
+  @override
+  String get settingsResetTitle => 'केही सेटिङहरू रिसेट भए';
+
+  @override
+  String get settingsResetMessage =>
+      'यस कम्प्युटरमा एपको सेटिङ फाइल बिग्रिएकाले एपले नयाँ फाइल बनायो। तपाईंका बिल, ग्राहक र उत्पादनहरू सुरक्षित छन्। स्वचालित ब्याकअप प्रयोग गर्नुहुन्थ्यो भने कृपया त्यसलाई फेरि सुरु गर्नुहोस्।';
 }

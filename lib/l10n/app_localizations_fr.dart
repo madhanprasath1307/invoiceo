@@ -6054,4 +6054,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get csvProductsOnProductsPage =>
       'Les produits apparaissent dans la page Produits.';
+
+  @override
+  String get settingsResetTitle => 'Certains paramètres ont été réinitialisés';
+
+  @override
+  String get settingsResetMessage =>
+      'Le fichier de paramètres de l\'application sur cet ordinateur était endommagé et un nouveau a été créé. Vos factures, clients et produits sont intacts. Si vous utilisiez la sauvegarde automatique, réactivez-la.';
 }

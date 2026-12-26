@@ -4043,5 +4043,7 @@
     }
   },
   "csvServicesOnServicesPage": "Services are listed on the Services page.",
-  "csvProductsOnProductsPage": "Products are listed on the Products page."
+  "csvProductsOnProductsPage": "Products are listed on the Products page.",
+  "settingsResetTitle": "Some settings were reset",
+  "settingsResetMessage": "The app's settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again."
 }

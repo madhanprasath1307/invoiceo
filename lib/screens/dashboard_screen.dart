@@ -44,6 +44,7 @@ import 'package:invoiceo/models/user.dart';
 // import 'package:invoiceo/screens/customer_management_screen.dart';
 import 'package:invoiceo/screens/customer_management_screen_v2.dart';
 import 'package:invoiceo/database/database_helper.dart';
+import 'package:invoiceo/database/settings_file_guard.dart';
 import 'package:invoiceo/layouts/layout_page.dart';
 import 'package:invoiceo/layouts/modern/modern_dashboard.dart';
 import 'package:invoiceo/layouts/modern/modern_page_header.dart';
@@ -146,9 +147,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     _loadCompanies();
     SessionManager.initialize(_onSessionTimeout);
     unawaited(_applyAutoSignOutSetting());
-    if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _showSettingsResetNotice();
+      if (!mounted) return;
+      if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
+        await _checkForUpdates();
+      }
+    });
     unawaited(UsageStatsService.onAppOpen());
     // Not in the cloud edition (it has no Backup section).
     if (!ref.read(appEditionConfigProvider).isCloud) _autoBackup.start();
@@ -278,6 +283,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final layout = await loadUiLayout(ref.read(settingsRepositoryProvider));
     if (!mounted) return;
     ref.read(uiLayoutProvider.notifier).state = layout;
+  }
+
+  /// Once, after a damaged settings file was replaced at start-up: the bills
+  /// are safe, but automatic backup is off again until it is turned on. Kept
+  /// for an admin, who can open the Backup settings.
+  Future<void> _showSettingsResetNotice() async {
+    final openBackup = _backupSettingsAction();
+    if (openBackup == null) return;
+    if (!await SettingsFileGuard.takeResetNotice() || !mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    final open = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.settingsResetTitle),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Text(l10n.settingsResetMessage),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.actionClose),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.autoBackupBannerAction),
+          ),
+        ],
+      ),
+    );
+    if ((open ?? false) && mounted) openBackup();
   }
 
   Future<void> _checkForUpdates() async {

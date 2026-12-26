@@ -5703,4 +5703,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get csvProductsOnProductsPage => '产品显示在“产品”页面。';
+
+  @override
+  String get settingsResetTitle => '部分设置已重置';
+
+  @override
+  String get settingsResetMessage =>
+      '此电脑上的应用设置文件已损坏，应用已新建一个。您的账单、客户和产品都是安全的。如果您使用过自动备份，请重新开启。';
 }

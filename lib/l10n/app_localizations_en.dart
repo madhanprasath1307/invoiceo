@@ -5942,4 +5942,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get csvProductsOnProductsPage =>
       'Products are listed on the Products page.';
+
+  @override
+  String get settingsResetTitle => 'Some settings were reset';
+
+  @override
+  String get settingsResetMessage =>
+      'The app\'s settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again.';
 }

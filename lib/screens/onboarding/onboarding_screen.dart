@@ -17,6 +17,7 @@ import 'package:invoiceo/screens/onboarding/onboarding_step_appearance.dart';
 import 'package:invoiceo/screens/onboarding/onboarding_step_company.dart';
 import 'package:invoiceo/screens/onboarding/onboarding_step_done.dart';
 import 'package:invoiceo/screens/onboarding/onboarding_step_invoice.dart';
+import 'package:invoiceo/utils/formatters.dart';
 import 'package:invoiceo/utils/window_title.dart';
 
 /// One-time, skippable first-login setup wizard. Each step persists its own
@@ -206,7 +207,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Future<void> _saveInvoiceStep() async {
     final settingsRepo = ref.read(settingsRepositoryProvider);
-    final taxRate = double.tryParse(_taxRateController.text.trim()) ?? 18.0;
+    final taxRate = double.tryParse(
+            _taxRateController.text.trim().replaceAll(',', '.')) ??
+        18.0;
     await Future.wait([
       settingsRepo.setCurrency(_selectedCurrencyCode),
       settingsRepo.setDateFormat(_selectedDateFormat),
@@ -218,7 +221,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       settingsRepo.setSetting(
           SettingKey.invoiceLeadingZeros, _leadingZeros.toString()),
       settingsRepo.setSetting(
-          SettingKey.defaultTaxRate, taxRate.clamp(0, 100).toStringAsFixed(1)),
+          SettingKey.defaultTaxRate, AppFormatters.taxRateText(taxRate.clamp(0, 100))),
     ]);
   }
 

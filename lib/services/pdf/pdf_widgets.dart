@@ -8,6 +8,7 @@ import 'package:invoiceo/common/common.dart';
 import 'package:invoiceo/models/invoice.dart';
 import 'package:invoiceo/models/invoice_item.dart';
 import 'package:invoiceo/utils/amount_in_words.dart';
+import 'package:invoiceo/utils/formatters.dart';
 
 /// Tracks how much table-row height has been painted so far, so the
 /// watermark image reads as one continuous strip running down the items
@@ -698,8 +699,8 @@ pw.Widget buildEnhancedTotals(
 
 /// Tax rate as text without float noise: 28.000000000000004 -> "28",
 /// 8.1 -> "8.1", 9.0 -> "9".
-String formatTaxRate(num rate) =>
-    rate.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+// 3 decimals: half of 0.25% is 0.125% for CGST and SGST.
+String formatTaxRate(num rate) => AppFormatters.taxRateLabel(rate);
 
 /// Tax line label for invoice totals (e.g. "Tax (18%)", "Tax (per item)").
 /// Not to be confused with [taxLabel] from common.dart (company GSTIN label).

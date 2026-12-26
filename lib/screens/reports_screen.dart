@@ -17,6 +17,7 @@ import 'package:invoiceo/providers/repositories.dart';
 
 import '../common/supported_currencies.dart';
 import 'package:invoiceo/theme/brand_colors.dart';
+import 'package:invoiceo/utils/formatters.dart';
 import 'package:invoiceo/widgets/fit_text.dart';
 
 // ─── Date preset enum ─────────────────────────────────────────────────────────
@@ -2407,7 +2408,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen>
     final share =
         total == 0 ? '0' : (b.taxCollected / total * 100).toStringAsFixed(1);
     final rateStr =
-        b.rate % 1 == 0 ? b.rate.toStringAsFixed(0) : b.rate.toStringAsFixed(1);
+        AppFormatters.taxRateLabel(b.rate);
     return Container(
       decoration: BoxDecoration(
         border: Border(

@@ -57,6 +57,8 @@ pw.MultiPage buildCompactTemplate(
   bool showRoundOff = false,
   bool showLeadingZeros = true,
   bool showPhone = true,
+  bool showEmail = true,
+  bool showWebsite = true,
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
@@ -194,6 +196,16 @@ pw.MultiPage buildCompactTemplate(
                                     color: PdfColors.grey700)),
                           if (showPhone && (company?.phone ?? '').isNotEmpty)
                             pw.Text('Phone: ${company!.phone}',
+                                style: pw.TextStyle(
+                                    fontSize: addressFont,
+                                    color: PdfColors.grey700)),
+                          if (showEmail && (company?.email ?? '').isNotEmpty)
+                            pw.Text('Email: ${company!.email}',
+                                style: pw.TextStyle(
+                                    fontSize: addressFont,
+                                    color: PdfColors.grey700)),
+                          if (showWebsite && (company?.website ?? '').isNotEmpty)
+                            pw.Text('Web: ${company!.website}',
                                 style: pw.TextStyle(
                                     fontSize: addressFont,
                                     color: PdfColors.grey700)),

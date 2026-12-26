@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiceo/common/app_config.dart';
 import 'package:invoiceo/database/company_registry_service.dart';
 import 'package:invoiceo/database/legacy_data_migration.dart';
+import 'package:invoiceo/database/settings_file_guard.dart';
 import 'package:invoiceo/database/database_helper.dart';
 import 'package:invoiceo/l10n/app_localizations.dart';
 import 'package:invoiceo/providers/locale_provider.dart';
@@ -100,7 +101,9 @@ Future<void> main() async {
     }
   });
   await LegacyDataMigration.runAtStartup(); // copy-only, before the database opens
-  await CompanyRegistryService.ensureDefaultCompanyRegistered();
+  final settingsRepaired = await SettingsFileGuard.runAtStartup();
+  await CompanyRegistryService.ensureDefaultCompanyRegistered(
+      findCompanyFiles: settingsRepaired);
   DatabaseHelper().setActiveFileNameBeforeFirstOpen(
       await CompanyRegistryService.getActiveCompanyDbFileName());
   BackendServices.configure(

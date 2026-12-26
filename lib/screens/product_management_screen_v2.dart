@@ -506,8 +506,32 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
   static double _parseStock(String text) =>
       Product.roundStock(double.tryParse(text.trim()) ?? 0);
 
+  /// Checks the form. When a box is wrong it scrolls to the first one and
+  /// puts the cursor in it: the Stock box can be below the part that shows,
+  /// so its message was not seen and Save seemed to do nothing.
+  static bool _validateAndShow(GlobalKey<FormState> key) {
+    final wrong = key.currentState!.validateGranularly();
+    if (wrong.isEmpty) return true;
+    final box = wrong.first.context;
+    FocusNode? node;
+    void find(Element e) {
+      final w = e.widget;
+      if (w is EditableText) {
+        node = w.focusNode;
+      } else if (node == null) {
+        e.visitChildren(find);
+      }
+    }
+
+    box.visitChildElements(find);
+    node?.requestFocus();
+    Scrollable.ensureVisible(box,
+        alignment: 0.4, duration: const Duration(milliseconds: 250));
+    return false;
+  }
+
   Future<void> _addProduct() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_validateAndShow(_formKey)) return;
 
     final price = double.parse(_priceController.text.trim());
     final purchasePrice =
@@ -524,7 +548,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         price: price,
         stock: _unlimitedStock ? 0 : _parseStock(_stockController.text),
         hsncode: _hsnCodeController.text.trim(),
-        tax_rate: int.parse(_taxRateController.text.trim()),
+        tax_rate: Product.parseTaxRate(_taxRateController.text) ?? 0,
         type: _newItemType,
         defaultDiscount:
             double.tryParse(_defaultDiscountController.text.trim()) ?? 0.0,
@@ -573,7 +597,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     _priceController.clear();
     _purchasePriceController.clear();
     _defaultDiscountController.clear();
-    _stockController.clear();
+    // 0, as for the first product: an empty box would stop the next save.
+    _stockController.text = '0';
     _lowStockLimitController.clear();
     _hsnCodeController.clear();
     _taxRateController.clear();
@@ -798,12 +823,13 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       inputFormatters: isCount
           ? [FilteringTextInputFormatter.digitsOnly]
           : isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$')), AppFormatters.amountInputCap]
+          ? [AppFormatters.priceInput, AppFormatters.amountInputCap]
           : isStock
               // Stock can be a decimal (12.5 kg).
               ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap]
               : isTaxRate
-                  ? [FilteringTextInputFormatter.digitsOnly]
+                  // A decimal is fine: 2.5%.
+                  ? [AppFormatters.taxRateInput]
                   : null,
       decoration: InputDecoration(
         labelText: label,
@@ -848,8 +874,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           }
         }
         if (isTaxRate) {
-          final tax = int.tryParse(value!);
-          if (tax == null || tax < 0 || tax > 100) return l10n.fieldTaxRangeMessage;
+          if (Product.parseTaxRate(value!) == null) return l10n.fieldTaxRangeMessage;
         }
         return null;
       },
@@ -1266,8 +1291,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         final unitStr = getField(row, 'unit');
         final unlimitedStockStr = getField(row, 'unlimited_stock');
         final priceIncludesTaxStr = getField(row, 'price_includes_tax');
-        // "18.0" / "18%" (as Excel and Sheets write them) read as 18.
-        final taxRate = numbers['tax_rate']?.round() ?? 0;
+        // "18.0" / "18%" (as Excel and Sheets write them) read as 18; 2.5 stays 2.5.
+        final taxRate = Product.cleanTaxRate((numbers['tax_rate'] ?? 0).clamp(0, 100));
         // Stock can be a decimal: "12.5" kg.
         final stock = Product.roundStock(numbers['stock'] ?? 0);
         // Modern Products / Services page: a blank or unknown type is this
@@ -1297,7 +1322,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           description:
               keep('description') ? existing!.description : getField(row, 'description'),
           price: price,
-          tax_rate: keep('tax_rate') ? existing!.tax_rate : taxRate.clamp(0, 100),
+          tax_rate: keep('tax_rate') ? existing!.tax_rate : taxRate,
           stock: keep('stock') ? existing!.stock : (stock < 0 ? 0 : stock),
           type: keep('type') ? existing!.type : type,
           defaultDiscount: keep('default_discount')
@@ -3686,7 +3711,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
 
           Future<void> save() async {
             if (isSaving) return;
-            if (!formKey.currentState!.validate()) return;
+            if (!_validateAndShow(formKey)) return;
             final price = double.parse(priceCtrl.text.trim());
             final purchasePrice = double.tryParse(purchaseCtrl.text.trim()) ?? 0.0;
             if (!await _confirmIfSellingAtLoss(price, purchasePrice)) return;
@@ -3699,7 +3724,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                 price: price,
                 stock: unlimitedStock ? 0 : _parseStock(stockCtrl.text),
                 hsncode: hsnCtrl.text.trim(),
-                tax_rate: int.parse(taxCtrl.text.trim()),
+                tax_rate: Product.parseTaxRate(taxCtrl.text) ?? 0,
                 type: itemType,
                 defaultDiscount: double.tryParse(discountCtrl.text.trim()) ?? 0.0,
                 purchasePrice: purchasePrice,
@@ -5450,12 +5475,13 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       inputFormatters: isCount
           ? [FilteringTextInputFormatter.digitsOnly]
           : isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$')), AppFormatters.amountInputCap]
+          ? [AppFormatters.priceInput, AppFormatters.amountInputCap]
           : isStock
               // Stock can be a decimal (12.5 kg).
               ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap]
               : isTaxRate
-                  ? [FilteringTextInputFormatter.digitsOnly]
+                  // A decimal is fine: 2.5%.
+                  ? [AppFormatters.taxRateInput]
                   : null,
       decoration: InputDecoration(
         labelText: label,
@@ -5499,8 +5525,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           }
         }
         if (isTaxRate) {
-          final tax = int.tryParse(value);
-          if (tax == null || tax < 0 || tax > 100) {
+          if (Product.parseTaxRate(value) == null) {
             return l10n.fieldTaxRangeMessage;
           }
         }

@@ -44,51 +44,120 @@ class CompanyRegistryService {
     await prefs.setString(_registryPrefsKey, raw);
   }
 
-  /// Call once at startup, before anything reads "active company". Seeds a
-  /// single registry entry pointing at the existing default database file so
-  /// the migration is invisible to installs that predate multi-company
-  /// support — no file is moved or renamed.
-  static Future<void> ensureDefaultCompanyRegistered() async {
+  /// Call once at startup, before anything reads "active company". With no
+  /// list yet, it is made from the company database files in the data folder:
+  /// one entry for an install that predates multi-company support, all of them
+  /// after the settings file was lost. No file is moved or renamed.
+  ///
+  /// [findCompanyFiles]: the settings came from an older copy, so also add
+  /// companies made since then.
+  static Future<void> ensureDefaultCompanyRegistered(
+      {bool findCompanyFiles = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final existing = await _readRegistry(prefs);
-    if (existing.isNotEmpty) return;
+    if (existing.isNotEmpty && !findCompanyFiles) return;
 
-    final name = await _readDefaultCompanyName() ?? 'My Company';
-    final profile = CompanyProfile(
-      id: defaultCompanyId,
-      name: name,
-      dbFileName: _defaultDbFileName,
-      createdAt: DateTime.now(),
-    );
-    await _writeRegistry(prefs, [profile]);
-    await prefs.setString(_activeCompanyIdPrefsKey, defaultCompanyId);
+    final known = {for (final c in existing) c.dbFileName};
+    final files = await _companyDbFiles();
+    // A company deleted since that copy has no file any more.
+    final companies = files.isEmpty
+        ? [...existing]
+        : [
+            for (final c in existing)
+              if (files.any((f) => basename(f.path) == c.dbFileName)) c,
+          ];
+    for (final file in files) {
+      final fileName = basename(file.path);
+      if (known.contains(fileName)) continue;
+      final id = _companyDbName.firstMatch(fileName)!.group(1);
+      companies.add(CompanyProfile(
+        id: id ?? defaultCompanyId,
+        name: await _readCompanyName(fileName) ??
+            (id == null ? 'My Company' : 'Company ${companies.length + 1}'),
+        dbFileName: fileName,
+        createdAt: DateTime.now(),
+      ));
+    }
+    if (companies.isEmpty) {
+      companies.add(CompanyProfile(
+        id: defaultCompanyId,
+        name: 'My Company',
+        dbFileName: _defaultDbFileName,
+        createdAt: DateTime.now(),
+      ));
+    }
+    await _writeRegistry(prefs, companies);
+
+    final activeId = prefs.getString(_activeCompanyIdPrefsKey);
+    if (companies.any((c) => c.id == activeId)) return;
+    // Which one was open is not known any more: the one used last.
+    final last = files.isEmpty
+        ? null
+        : files.reduce((a, b) => _lastUsed(b).isAfter(_lastUsed(a)) ? b : a);
+    await prefs.setString(
+        _activeCompanyIdPrefsKey,
+        companies
+                .where((c) => last != null && c.dbFileName == basename(last.path))
+                .firstOrNull
+                ?.id ??
+            companies.first.id);
   }
 
-  /// Reads `company_info.name` from the default company's file via a
-  /// throwaway read-only connection — never touches the `DatabaseHelper`
-  /// singleton. Returns null if the file doesn't exist yet (true first-run)
-  /// or anything about it can't be read.
-  static Future<String?> _readDefaultCompanyName() =>
-      _readFromDefaultDbIfExists((db) async {
+  /// "invoice_manager.db" (the first company) or "invoice_manager_<id>.db".
+  static final _companyDbName =
+      RegExp(r'^invoice_manager(?:_([0-9a-fA-F-]{36}))?\.db$');
+
+  /// The company database files in the data folder, the first company first.
+  static Future<List<File>> _companyDbFiles() async {
+    final dir = Directory(await _dbDirPath());
+    if (!await dir.exists()) return [];
+    return dir
+        .listSync(followLinks: false)
+        .whereType<File>()
+        .where((f) => _companyDbName.hasMatch(basename(f.path)))
+        .toList()
+      ..sort((a, b) => basename(a.path) == _defaultDbFileName
+          ? -1
+          : basename(b.path) == _defaultDbFileName
+              ? 1
+              : a.path.compareTo(b.path));
+  }
+
+  /// When [db] was last written, counting SQLite's own "-wal" file.
+  static DateTime _lastUsed(File db) {
+    final wal = File('${db.path}-wal');
+    final main = db.lastModifiedSync();
+    if (!wal.existsSync()) return main;
+    final w = wal.lastModifiedSync();
+    return w.isAfter(main) ? w : main;
+  }
+
+  /// Reads `company_info.name` from a company's file via a throwaway
+  /// read-only connection — never touches the `DatabaseHelper` singleton.
+  /// Returns null if the file doesn't exist yet (true first-run) or anything
+  /// about it can't be read.
+  static Future<String?> _readCompanyName(String dbFileName) =>
+      _readFromDbIfExists(dbFileName, (db) async {
         final rows = await db.query('company_info', limit: 1);
         if (rows.isEmpty) return null;
         final name = rows.first['name'] as String?;
         return (name == null || name.isEmpty) ? null : name;
       });
 
-  static Future<T?> _readFromDefaultDbIfExists<T>(
-      Future<T?> Function(Database db) reader) async {
-    final path = join(await _dbDirPath(), _defaultDbFileName);
+  static Future<T?> _readFromDbIfExists<T>(
+      String dbFileName, Future<T?> Function(Database db) reader) async {
+    final path = join(await _dbDirPath(), dbFileName);
     if (!await File(path).exists()) return null;
-    // singleInstance: false — otherwise sqflite hands back DatabaseHelper's
-    // already-open connection for this path, and the close() below kills it.
-    final db = await openDatabase(path, readOnly: true, singleInstance: false);
+    Database? db;
     try {
+      // singleInstance: false — otherwise sqflite hands back DatabaseHelper's
+      // already-open connection for this path, and the close() below kills it.
+      db = await openDatabase(path, readOnly: true, singleInstance: false);
       return await reader(db);
     } catch (_) {
       return null;
     } finally {
-      await db.close();
+      await db?.close();
     }
   }
 
@@ -220,7 +289,7 @@ class CompanyRegistryService {
     // Pre-multi-company installs already generated one, stored inside the
     // default company's own settings table — migrate it forward so nobody's
     // reset-code identity or analytics id changes underneath them.
-    final legacy = await _readFromDefaultDbIfExists((db) async {
+    final legacy = await _readFromDbIfExists(_defaultDbFileName, (db) async {
       final rows = await db.query('settings',
           where: 'key = ?', whereArgs: [SettingKey.installationId.key]);
       if (rows.isEmpty) return null;

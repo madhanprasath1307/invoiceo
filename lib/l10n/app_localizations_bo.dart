@@ -5943,4 +5943,11 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get csvProductsOnProductsPage =>
       'ཐོན་ཟོག་རྣམས་ Products ཤོག་ངོས་སུ་ཡོད།';
+
+  @override
+  String get settingsResetTitle => 'Some settings were reset';
+
+  @override
+  String get settingsResetMessage =>
+      'The app\'s settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again.';
 }

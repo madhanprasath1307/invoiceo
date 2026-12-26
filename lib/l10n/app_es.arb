@@ -1565,5 +1565,7 @@
   "csvWillImportItems": "Se importarán {items}.",
   "csvImportedItems": "¡{items} importados con éxito!",
   "csvServicesOnServicesPage": "Los servicios aparecen en la página Servicios.",
-  "csvProductsOnProductsPage": "Los productos aparecen en la página Productos."
+  "csvProductsOnProductsPage": "Los productos aparecen en la página Productos.",
+  "settingsResetTitle": "Se restablecieron algunos ajustes",
+  "settingsResetMessage": "El archivo de configuración de la aplicación en este equipo estaba dañado y se creó uno nuevo. Sus facturas, clientes y productos están a salvo. Si usaba la copia de seguridad automática, actívela de nuevo."
 }

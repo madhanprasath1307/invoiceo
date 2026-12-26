@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:invoiceo/utils/formatters.dart';
 import 'package:invoiceo/widgets/auto_print_after_create_tile.dart';
 import 'package:invoiceo/common/common.dart';
 import 'package:invoiceo/common/supported_currencies.dart';
@@ -227,7 +228,9 @@ class _InvoiceSettingsScreenV2State
     try {
       final settingsRepo = ref.read(settingsRepositoryProvider);
       final taxRateVal =
-          double.tryParse(defaultTaxRateController.text.trim()) ?? 18.0;
+          double.tryParse(
+                  defaultTaxRateController.text.trim().replaceAll(',', '.')) ??
+              18.0;
       await Future.wait([
         settingsRepo.setSetting(SettingKey.logoSize, _selectedLogoSize),
         settingsRepo.setSetting(SettingKey.logoPosition, _selectedLogoPosition),
@@ -254,7 +257,7 @@ class _InvoiceSettingsScreenV2State
         settingsRepo.setSetting(
             SettingKey.quantityLabel, quantityLabelController.text.trim()),
         settingsRepo.setSetting(SettingKey.defaultTaxRate,
-            taxRateVal.clamp(0, 100).toStringAsFixed(1)),
+            AppFormatters.taxRateText(taxRateVal.clamp(0, 100))),
         settingsRepo.setShowQuantity(_showQuantity),
         settingsRepo.setShowDiscount(_showDiscount),
         settingsRepo.setShowTypeTag(_showTypeTag),

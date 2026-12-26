@@ -70,6 +70,8 @@ pw.MultiPage buildGridClassicTemplate(
   bool showRoundOff = false,
   bool showLeadingZeros = true,
   bool showPhone = true,
+  bool showEmail = true,
+  bool showWebsite = true,
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
@@ -264,6 +266,14 @@ pw.MultiPage buildGridClassicTemplate(
                           pw.Text('Ph: ${company!.phone}',
                               textAlign: pw.TextAlign.left,
                               style: pw.TextStyle(fontSize: subFont)),
+                        if (showEmail && (company?.email ?? '').isNotEmpty)
+                          pw.Text('Email: ${company!.email}',
+                              textAlign: pw.TextAlign.left,
+                              style: pw.TextStyle(fontSize: subFont)),
+                        if (showWebsite && (company?.website ?? '').isNotEmpty)
+                          pw.Text('Web: ${company!.website}',
+                              textAlign: pw.TextAlign.left,
+                              style: pw.TextStyle(fontSize: subFont)),
                         if (!allCompanyIds)
                           for (final id in companyIdParts)
                             pw.Text(id,
@@ -297,6 +307,14 @@ pw.MultiPage buildGridClassicTemplate(
                           style: pw.TextStyle(fontSize: subFont)),
                     if (showPhone && (company?.phone ?? '').isNotEmpty)
                       pw.Text('Ph: ${company!.phone}',
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(fontSize: subFont)),
+                    if (showEmail && (company?.email ?? '').isNotEmpty)
+                      pw.Text('Email: ${company!.email}',
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(fontSize: subFont)),
+                    if (showWebsite && (company?.website ?? '').isNotEmpty)
+                      pw.Text('Web: ${company!.website}',
                           textAlign: pw.TextAlign.center,
                           style: pw.TextStyle(fontSize: subFont)),
                     if (allCompanyIds && companyIdLine.isNotEmpty)

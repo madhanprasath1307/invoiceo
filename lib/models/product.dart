@@ -7,8 +7,9 @@ class Product {
   double price;
   double stock; // a decimal: 0.4 kg can be sold
   String hsncode;
+  // In percent. A whole rate stays an int (18, shown as "18%"); 2.5 is a double.
   // ignore: non_constant_identifier_names
-  int tax_rate;
+  num tax_rate;
   String type; // 'product' or 'service'
   double defaultDiscount;
   double purchasePrice;
@@ -48,7 +49,7 @@ class Product {
           : (map['price'] ?? 0.0).toDouble(),
       stock: stockFrom(map['stock']),
       hsncode: map['hsncode'] ?? '',
-      tax_rate: map['tax_rate'] ?? 0,
+      tax_rate: cleanTaxRate(map['tax_rate']),
       type: map['type'] as String? ?? 'product',
       defaultDiscount: (map['default_discount'] as num?)?.toDouble() ?? 0.0,
       purchasePrice: (map['purchase_price'] as num?)?.toDouble() ?? 0.0,
@@ -70,7 +71,7 @@ class Product {
           : (map['product_price'] ?? 0.0).toDouble(),
       stock: stockFrom(map['product_stock']),
       hsncode: map['product_hsn_code'] ?? '',
-      tax_rate: map['product_tax_rate'] ?? 0,
+      tax_rate: cleanTaxRate(map['product_tax_rate']),
       type: map['product_type'] as String? ?? 'product',
       defaultDiscount: (map['product_default_discount'] as num?)?.toDouble() ?? 0.0,
       purchasePrice: (map['product_purchase_price'] as num?)?.toDouble() ?? 0.0,
@@ -120,6 +121,23 @@ class Product {
   /// [v] rounded to 3 decimals, so 50 - 0.4 - 0.2 is 49.4 (not 49.39999…).
   static double roundStock(num v) =>
       v.isFinite ? (v * 1000).round() / 1000 : 0.0;
+
+  /// A tax percent as it is kept: 3 decimals at most, and a whole rate as an
+  /// int, so 18.0 shows as "18%". Anything that is not a number is 0.
+  static num cleanTaxRate(Object? v) {
+    if (v is int) return v;
+    if (v is! num || !v.isFinite) return 0;
+    final r = (v * 1000).round() / 1000;
+    return r == r.truncateToDouble() ? r.toInt() : r;
+  }
+
+  /// A typed tax percent ("18", "2.5", "2,5"), or null when it is not a
+  /// number from 0 to 100.
+  static num? parseTaxRate(String text) {
+    final v = double.tryParse(text.trim().replaceAll(',', '.'));
+    if (v == null || !v.isFinite || v < 0 || v > 100) return null;
+    return cleanTaxRate(v);
+  }
 }
 
 class ProductMetadata {

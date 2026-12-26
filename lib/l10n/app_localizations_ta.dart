@@ -6093,4 +6093,11 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get csvProductsOnProductsPage =>
       'பொருட்கள் Products பக்கத்தில் இருக்கும்.';
+
+  @override
+  String get settingsResetTitle => 'சில அமைப்புகள் மீட்டமைக்கப்பட்டன';
+
+  @override
+  String get settingsResetMessage =>
+      'இந்தக் கணினியில் செயலியின் அமைப்புகள் கோப்பு சேதமடைந்ததால், செயலி புதிய கோப்பை உருவாக்கியது. உங்கள் பில்கள், வாடிக்கையாளர்கள், பொருட்கள் பாதுகாப்பாக உள்ளன. தானியங்கி காப்புப்பிரதியைப் பயன்படுத்தியிருந்தால், அதை மீண்டும் இயக்கவும்.';
 }

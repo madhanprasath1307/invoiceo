@@ -9950,6 +9950,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Products are listed on the Products page.'**
   String get csvProductsOnProductsPage;
+
+  /// No description provided for @settingsResetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some settings were reset'**
+  String get settingsResetTitle;
+
+  /// No description provided for @settingsResetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again.'**
+  String get settingsResetMessage;
 }
 
 class _AppLocalizationsDelegate

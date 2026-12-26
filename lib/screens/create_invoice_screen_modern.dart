@@ -421,7 +421,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
         });
       }
     });
-    taxRateController.text = (taxRate * 100).toStringAsFixed(1);
+    taxRateController.text = AppFormatters.taxRateText(taxRate * 100);
     // Resolve the document type before the first load so the previewed number
     // uses the right series — Invoice and Quotation have separate sequences,
     // and _loadCustomersAndProducts peeks the next number using invoiceType.
@@ -457,7 +457,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
       gstinController.text = _invoice!.customer.gstin;
       businessNameController.text = _invoice!.customer.businessName;
       taxRate = _invoice!.taxRate;
-      taxRateController.text = (taxRate * 100).toStringAsFixed(1);
+      taxRateController.text = AppFormatters.taxRateText(taxRate * 100);
       _isTaxEnabled = _invoice!.taxMode != TaxMode.none;
       _isPerItem = _invoice!.taxMode == TaxMode.perItem;
       _isInterState = _invoice!.isInterState;
@@ -515,7 +515,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
       gstinController.text = src.customer.gstin;
       businessNameController.text = src.customer.businessName;
       taxRate = src.taxRate;
-      taxRateController.text = (taxRate * 100).toStringAsFixed(1);
+      taxRateController.text = AppFormatters.taxRateText(taxRate * 100);
       _isTaxEnabled = src.taxMode != TaxMode.none;
       _isPerItem = src.taxMode == TaxMode.perItem;
       _isInterState = src.isInterState;
@@ -589,7 +589,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
     if (forceDefault ||
         (widget.invoiceToEdit == null && widget.cloneFrom == null)) {
       taxRate = parsedRate / 100.0;
-      taxRateController.text = parsedRate.toStringAsFixed(1);
+      taxRateController.text = AppFormatters.taxRateText(parsedRate);
     }
     if(!mounted) return;
     setState(() {
@@ -2332,7 +2332,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
               return;
             }
             final taxRate = _taxMode == TaxMode.perItem
-                ? (int.tryParse(taxRateController.text) ?? 0)
+                ? (Product.parseTaxRate(taxRateController.text) ?? 0)
                 : 0;
 
             final adHocProduct = Product(
@@ -2550,7 +2550,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
                     ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), AppFormatters.amountInputCap,
+                      AppFormatters.taxRateInput,
                     ],
                   ),
                   CheckboxListTile(
@@ -6799,12 +6799,14 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
               controller: taxRateController,
               decoration:
                   _flatFieldDecorationV2(AppLocalizations.of(context)!.createInvoiceDefaultTaxRateLabel).copyWith(suffixText: '%'),
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (value) {
                 if (!mounted) return;
                 setState(() {
-                  taxRate =
-                      (double.tryParse(value) ?? (taxRate * 100)) / 100;
+                  // "2,5" is 2.5, as some people type it.
+                  taxRate = (double.tryParse(value.replaceAll(',', '.')) ??
+                          (taxRate * 100)) /
+                      100;
                 });
               },
             )
@@ -7343,9 +7345,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
     final l10n = AppLocalizations.of(context)!;
     if (_taxMode == TaxMode.global && taxRate > 0) {
       final pct = taxRate * 100;
-      final txt = pct == pct.roundToDouble()
-          ? pct.toInt().toString()
-          : pct.toStringAsFixed(1);
+      final txt = AppFormatters.taxRateLabel(pct);
       return '${l10n.fieldTaxLabel} (${_showGstFields ? 'GST' : 'VAT'} $txt%)';
     }
     return l10n.fieldTaxLabel;

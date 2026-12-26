@@ -497,12 +497,14 @@ void main() {
       await openApp(tester);
       await nav(tester, 'Products');
       await importCsv(tester, 'modernProductImport', 'prod_semicolon.csv',
-          'name;price;stock;tax_rate\nTea;12,50;3;18%\n');
-      expect(find.text('1 new'), findsOneWidget);
+          'name;price;stock;tax_rate\nTea;12,50;3;18%\nCoin;1000;1;2,5\n');
+      expect(find.text('2 new'), findsOneWidget);
       expect(find.text('Imported, but please check these numbers:'), findsNothing);
-      await tester.tap(find.text('Import 1'));
+      await tester.tap(find.text('Import 2'));
       await settle(tester);
-      final tea = (await db(tester, ProductService.getAllProducts)).single;
+      final all = await db(tester, ProductService.getAllProducts);
+      expect(all.singleWhere((p) => p.name == 'Coin').tax_rate, 2.5);
+      final tea = all.singleWhere((p) => p.name == 'Tea');
       expect(tea.price, 12.5);
       expect(tea.stock, 3);
       expect(tea.tax_rate, 18);

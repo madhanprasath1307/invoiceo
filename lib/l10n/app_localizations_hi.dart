@@ -5960,4 +5960,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get csvProductsOnProductsPage => 'उत्पाद Products पेज पर दिखते हैं।';
+
+  @override
+  String get settingsResetTitle => 'कुछ सेटिंग्स रीसेट हो गई हैं';
+
+  @override
+  String get settingsResetMessage =>
+      'इस कंप्यूटर पर ऐप की सेटिंग्स फ़ाइल खराब हो गई थी, इसलिए ऐप ने नई फ़ाइल बनाई है। आपके बिल, ग्राहक और उत्पाद सुरक्षित हैं। अगर आप स्वचालित बैकअप का उपयोग करते थे, तो कृपया उसे फिर से चालू करें।';
 }

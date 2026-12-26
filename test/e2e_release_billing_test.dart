@@ -673,6 +673,48 @@ void main() {
   });
 
   // ════════════════════════════════════════════════════════════════════════
+  group('Item tax', () {
+    final totals = find.byKey(const ValueKey('modernTotals'));
+    Finder inTotals(String s) => find.descendant(of: totals, matching: find.textContaining(s));
+
+    testWidgets('a custom item keeps a decimal tax and it reaches the bill', (tester) async {
+      await openApp(tester, seed: seedShop);
+      await nav(tester, 'New Invoice');
+      await walkIn(tester, 'Ravi');
+      await perItemTax(tester);
+      await tester.ensureVisible(find.byKey(const ValueKey('modernCustomItem')));
+      await tester.tap(find.byKey(const ValueKey('modernCustomItem')));
+      await tester.pumpAndSettle();
+      final dlg = find.byType(AlertDialog);
+      await tester.enterText(find.descendant(of: dlg, matching: tf('Item Name')), 'Paint');
+      await tester.enterText(find.descendant(of: dlg, matching: tf('Unit Price')), '1000');
+      await tester.enterText(find.descendant(of: dlg, matching: tf('Tax Rate (%)')), '2.5');
+      await tester.tap(find.descendant(of: dlg, matching: find.text('Add')));
+      await settle(tester);
+      expect(find.text('2.5%'), findsOneWidget);
+      expect(inTotals('1,025.00'), findsWidgets);
+      await create(tester);
+      final inv = await onlyInvoice(tester);
+      expect(inv.items.single.product.tax_rate, 2.5);
+      expect(inv.tax, closeTo(25, 0.001));
+    });
+
+    testWidgets('one decimal rate for the bill: 2,5 is 2.5%, kept on the saved bill', (tester) async {
+      await openApp(tester, seed: seedShop);
+      await nav(tester, 'New Invoice');
+      await walkIn(tester, 'Ravi');
+      await addItem(tester, 'Basmati'); // 100
+      final rate = find.widgetWithText(TextField, 'Default tax rate');
+      await tester.ensureVisible(rate);
+      await tester.enterText(rate, '2,5');
+      await settle(tester);
+      expect(inTotals('102.50'), findsWidgets);
+      expect(inTotals('2.5%'), findsWidgets);
+      await create(tester);
+      expect((await onlyInvoice(tester)).taxRate, closeTo(0.025, 1e-9));
+    });
+  });
+
   group('Invoice (Modern, through the dashboard)', () {
     testWidgets(
         'mixed invoice: customer, search, table edits, custom item, charges, per-item tax, '

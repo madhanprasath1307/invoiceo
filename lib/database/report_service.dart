@@ -791,7 +791,7 @@ class ReportService {
         final tax = totals.tax;
         // Round so float noise (0.28 * 100 = 28.000000000000004) does not
         // make a second bucket for the same rate.
-        final ratePercent = double.parse((taxRate * 100).toStringAsFixed(2));
+        final ratePercent = double.parse((taxRate * 100).toStringAsFixed(3));
         if (tax > 0) {
           taxByRate[ratePercent] = (taxByRate[ratePercent] ?? 0) + tax;
           taxableByRate[ratePercent] =
@@ -1528,7 +1528,7 @@ class ReportService {
       ['Tax Rate (%)', 'Taxable Amount', 'Tax', 'Gross'],
       for (final b in list)
         [
-          b.rate.toStringAsFixed(b.rate % 1 == 0 ? 0 : 1),
+          AppFormatters.taxRateLabel(b.rate),
           b.taxableAmount.toStringAsFixed(2),
           b.taxCollected.toStringAsFixed(2),
           b.gross.toStringAsFixed(2),
@@ -2096,7 +2096,7 @@ class ReportService {
             data: [
               for (final b in buckets)
                 [
-                  '${b.rate.toStringAsFixed(b.rate % 1 == 0 ? 0 : 1)}%',
+                  '${AppFormatters.taxRateLabel(b.rate)}%',
                   money(b.taxableAmount),
                   money(b.taxCollected),
                   money(b.gross),

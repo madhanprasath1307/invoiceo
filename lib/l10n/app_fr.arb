@@ -1565,5 +1565,7 @@
   "csvWillImportItems": "{items} seront importés.",
   "csvImportedItems": "{items} importés avec succès !",
   "csvServicesOnServicesPage": "Les services apparaissent dans la page Services.",
-  "csvProductsOnProductsPage": "Les produits apparaissent dans la page Produits."
+  "csvProductsOnProductsPage": "Les produits apparaissent dans la page Produits.",
+  "settingsResetTitle": "Certains paramètres ont été réinitialisés",
+  "settingsResetMessage": "Le fichier de paramètres de l'application sur cet ordinateur était endommagé et un nouveau a été créé. Vos factures, clients et produits sont intacts. Si vous utilisiez la sauvegarde automatique, réactivez-la."
 }
