@@ -9,6 +9,8 @@
 // --dart-define=SHOT_SETTINGS=true also writes settings-01.png ... (every
 // Settings section, 1366 px wide and tall) for checking labels; those are not
 // for the website, so give them their own SCREENS_OUT.
+// --dart-define=SHOT_PRO=true writes only the Invoiceo Pro window and pages of
+// the free app (pro-*.png), for checking; give those their own SCREENS_OUT too.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -45,13 +47,16 @@ import 'package:invoiceo/repositories/sqlite/sqlite_payment_repository.dart';
 import 'package:invoiceo/repositories/sqlite/sqlite_settings_repository.dart';
 import 'package:invoiceo/screens/dashboard_screen.dart';
 import 'package:invoiceo/services/backend_services.dart';
+import 'package:invoiceo/services/pro_offer_service.dart';
 import 'package:invoiceo/theme/app_theme.dart';
+import 'package:invoiceo/widgets/pro_offer_dialog.dart';
 
 const _outDefault = '../invoiceo-website/assets/images/screens';
 const _out = String.fromEnvironment('SCREENS_OUT', defaultValue: _outDefault);
 const _locale = String.fromEnvironment('SHOT_LOCALE');
 const _suffix = _locale == '' ? '' : '-$_locale';
 const _settings = bool.fromEnvironment('SHOT_SETTINGS');
+const _pro = bool.fromEnvironment('SHOT_PRO');
 
 Future<void> _loadFont(String family, List<String> files,
     {String? dir}) async {
@@ -92,6 +97,13 @@ void main() {
     await _loadFont('NotoSansDevanagari',
         ['NotoSansDevanagari-Regular.ttf', 'NotoSansDevanagari-Bold.ttf'],
         dir: 'assets/fonts');
+    for (final (family, file) in [
+      ('Fraunces', 'Fraunces-Latin.ttf'),
+      ('Manrope', 'Manrope-Latin.ttf'),
+      ('ManropeExt', 'Manrope-LatinExt.ttf'),
+    ]) {
+      await _loadFont(family, [file], dir: 'assets/fonts');
+    }
     // The greeting's wave; a test has no system fonts to fall back on.
     final emoji = File('/System/Library/Fonts/Apple Color Emoji.ttc');
     if (emoji.existsSync()) {
@@ -401,5 +413,131 @@ void main() {
         }
       }
     }
-  });
+  }, skip: _pro);
+
+  // The window that opens once, and the three pages, as an admin sees them.
+  testWidgets('Invoiceo Pro inside the free app', (tester) async {
+    // ignore: invalid_use_of_visible_for_testing_member
+    SharedPreferences.setMockInitialValues({});
+    ProOfferService.platformOverride = true;
+    debugDisableShadows = false; // as on a real screen
+    ProOfferService.readOverride = () async => null; // the built-in offer
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(seed);
+
+    Future<void> openApp({bool dark = false}) async {
+      final container = ProviderContainer(overrides: sqliteRepositoryOverrides);
+      addTearDown(container.dispose);
+      final theme = dark ? AppTheme.dark : AppTheme.light;
+      await tester.pumpWidget(UncontrolledProviderScope(
+        key: UniqueKey(),
+        container: container,
+        child: RepaintBoundary(
+          key: const ValueKey('shotRoot'),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme.copyWith(
+                textTheme: theme.textTheme.apply(fontFamilyFallback: const [
+              'NotoSansTamil', 'NotoSansDevanagari', 'ShotEmoji'
+            ])),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: _locale == '' ? null : Locale(_locale),
+            home: DashboardScreen(
+                User(id: 'u1', username: 'Madhan', password: 'x', userType: 'admin')),
+          ),
+        ),
+      ));
+      await settle(tester, 30);
+      await tester.runAsync(() async {
+        final context = tester.element(find.byType(DashboardScreen));
+        for (final name in ['icon', 'ledger', 'account', 'purchase-light', 'purchase-dark']) {
+          await precacheImage(AssetImage('assets/images/pro/$name.png'), context);
+        }
+      });
+      await settle(tester, 4);
+    }
+
+    final l10n = lookupAppLocalizations(const Locale(_locale == '' ? 'en' : _locale));
+    await openApp();
+    expect(find.byType(ProOfferDialog), findsOneWidget);
+    await shot(tester, 'pro-window');
+    for (final (size, name) in const [
+      (Size(1280, 640), 'pro-window-short'), (Size(860, 760), 'pro-window-narrow'),
+    ]) {
+      tester.view.physicalSize = size;
+      await shot(tester, name);
+    }
+    tester.view.physicalSize = const Size(1440, 900);
+    await settle(tester, 4);
+    await tester.tap(find.byKey(const ValueKey('proOfferNotNow')));
+    await settle(tester, 20);
+
+    Future<void> open(String nav) async {
+      await tester.tap(find.byKey(ValueKey('modernNav_$nav')));
+      await settle(tester, 20);
+    }
+    final pages = [
+      (l10n.navSuppliers, 'suppliers'), (l10n.navPurchases, 'purchases'),
+      (l10n.navExpenses, 'expenses'),
+    ];
+    for (final (nav, name) in pages) {
+      await open(nav);
+      for (final (size, label) in const [
+        (Size(1440, 900), ''), (Size(1280, 690), '-laptop'), // a 1366x768 screen
+        (Size(860, 760), '-narrow'),
+      ]) {
+        tester.view.physicalSize = size;
+        await settle(tester, 4);
+        await shot(tester, 'pro-page-$name$label');
+      }
+      tester.view.physicalSize = const Size(1440, 900);
+      await settle(tester, 4);
+    }
+    await open(l10n.navSettings);
+    await tester.tap(find.text(l10n.settingsNavSoftwareInfoLabel).first);
+    await settle(tester, 20);
+    for (final (size, label) in const [
+      (Size(1440, 900), ''), (Size(1280, 690), '-laptop'), (Size(860, 760), '-narrow'),
+    ]) {
+      tester.view.physicalSize = size;
+      await settle(tester, 4);
+      await shot(tester, 'pro-info$label');
+    }
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpWidget(const SizedBox());
+    await openApp(dark: true);
+    tester.view.physicalSize = const Size(1280, 736);
+    for (final (nav, name) in pages) {
+      await open(nav);
+      await shot(tester, 'pro-page-$name-dark');
+    }
+    Future<void> softwareInfo() async {
+      await open(l10n.navSettings);
+      await tester.ensureVisible(find.text(l10n.settingsNavSoftwareInfoLabel).first);
+      await tester.tap(find.text(l10n.settingsNavSoftwareInfoLabel).first);
+      await settle(tester, 20);
+    }
+    tester.view.physicalSize = const Size(1440, 900);
+    await softwareInfo();
+    await shot(tester, 'pro-info-dark');
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpWidget(const SizedBox());
+
+    await tester.runAsync(() => BackendServices.settings
+        .setSetting(SettingKey.uiLayout, UiLayout.standard.name));
+    await openApp();
+    await tester.tap(find.text(l10n.navPurchases));
+    await shot(tester, 'pro-page-standard');
+    await tester.tap(find.text(l10n.navSettings));
+    await settle(tester, 20);
+    await tester.tap(find.text(l10n.settingsNavSoftwareInfoLabel).first);
+    await settle(tester, 20);
+    await tester.ensureVisible(find.byKey(const ValueKey('proMenuSwitch')));
+    await shot(tester, 'pro-switch');
+    expect(tester.takeException(), isNull);
+    debugDisableShadows = true;
+  }, skip: !_pro);
 }

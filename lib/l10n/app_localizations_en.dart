@@ -5949,4 +5949,213 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsResetMessage =>
       'The app\'s settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again.';
+
+  @override
+  String get navSuppliers => 'Suppliers';
+
+  @override
+  String get navPurchases => 'Purchases';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get modernNavSectionPurchases => 'Purchases';
+
+  @override
+  String get proOfferTag => 'New · Launch price';
+
+  @override
+  String get proOfferTitle => 'Invoiceo Pro is here';
+
+  @override
+  String get proOfferSubtitle =>
+      'Your billing, plus suppliers, purchases and expenses in the same app.';
+
+  @override
+  String get proTickOwe => 'Know what you owe every supplier';
+
+  @override
+  String get proTickStock => 'Enter a purchase, and your stock goes up';
+
+  @override
+  String get proTickExpenses => 'Note rent, salary and daily expenses';
+
+  @override
+  String get proTickStay => 'Your old bills and customers stay';
+
+  @override
+  String get proPaidOnce => 'paid once';
+
+  @override
+  String proOfferUntil(String price, String date, String regular) {
+    return '$price till $date, then $regular';
+  }
+
+  @override
+  String proBuy(String price) {
+    return 'Buy Pro for $price';
+  }
+
+  @override
+  String get proSeeWhat => 'See what is in Pro';
+
+  @override
+  String get proNotNow => 'Not now';
+
+  @override
+  String get proDontShow => 'Don’t show again';
+
+  @override
+  String get proSlipBought => 'Bought';
+
+  @override
+  String get proSlipPaid => 'Paid';
+
+  @override
+  String get proSlipReturned => 'Returned';
+
+  @override
+  String get proSlipOwe => 'You owe';
+
+  @override
+  String get proPageLead =>
+      'Suppliers, purchases and expenses are part of Invoiceo Pro.';
+
+  @override
+  String get proSupplierTickDue => 'See which payments are due this week';
+
+  @override
+  String get proSupplierTickExpenses =>
+      'Rent, salary and daily expenses in one list';
+
+  @override
+  String get proPurchaseTickGst => 'GST worked out: CGST + SGST, or IGST';
+
+  @override
+  String get proPurchaseTickDue => 'Due date from the supplier’s credit days';
+
+  @override
+  String get proPurchaseTickBill =>
+      'Keep the supplier’s bill: PDF, Excel or photo';
+
+  @override
+  String get proPurchaseTickReturn => 'Send goods back with a debit note';
+
+  @override
+  String get proExpenseTickMonth => 'See what you spent this month';
+
+  @override
+  String get proExpenseTickVoucher => 'Print a voucher for every payment';
+
+  @override
+  String get proExpenseTickPaidBy => 'See how each was paid: cash, UPI, bank';
+
+  @override
+  String get proExpenseTickTypes => 'Add your own types of expense';
+
+  @override
+  String get proSafeTitle => 'Your bills, customers and products stay';
+
+  @override
+  String get proSafeBody =>
+      'Install Pro over this app and sign in with the same password. A copy of your old data is kept.';
+
+  @override
+  String get proPriceLineNoOffer => 'Pay once. No monthly charge.';
+
+  @override
+  String proGet(String price) {
+    return 'Get Pro for $price';
+  }
+
+  @override
+  String get proSeePrice => 'See the price';
+
+  @override
+  String get proSeeEverything => 'See everything in Pro';
+
+  @override
+  String get proHideQuestion => 'Not needed?';
+
+  @override
+  String get proHideLink => 'Hide these three from the menu';
+
+  @override
+  String proHiddenMessage(String settings, String page) {
+    return 'Hidden from the menu. To bring them back: $settings > $page.';
+  }
+
+  @override
+  String get proHiddenUndo => 'Undo';
+
+  @override
+  String get proSupplierTickBills => 'Every supplier’s bills and payments';
+
+  @override
+  String proOnceTill(String date) {
+    return 'paid once, till $date';
+  }
+
+  @override
+  String get proRealPage =>
+      'This is the New Purchase page in Invoiceo Pro, shown with a sample shop.';
+
+  @override
+  String get proExpenseLead => 'See where the money went, month by month.';
+
+  @override
+  String get proSampleRent => 'Shop rent';
+
+  @override
+  String get proSampleSalary => 'Staff salary';
+
+  @override
+  String get proSampleElectricity => 'Electricity';
+
+  @override
+  String get proSampleOther => 'Transport, travel and tea';
+
+  @override
+  String get proPaidByBank => 'Paid by bank';
+
+  @override
+  String get proPaidInCash => 'Paid in cash';
+
+  @override
+  String get proPaidByUpi => 'Paid by UPI';
+
+  @override
+  String get proSpentThisMonth => 'Spent this month';
+
+  @override
+  String get proSampleShop => 'A sample shop';
+
+  @override
+  String get proBillAbout => 'For Windows · paid once';
+
+  @override
+  String get proBillFree => 'Everything in the free app';
+
+  @override
+  String proBillFrom(String date) {
+    return 'Price from $date';
+  }
+
+  @override
+  String get proBillOffer => 'Launch offer';
+
+  @override
+  String get proBillYouPay => 'You pay';
+
+  @override
+  String get proSafeShort =>
+      'Your bills, customers and products stay. Install Pro over this app and sign in as before.';
+
+  @override
+  String get proMenuSwitchLabel => 'Show the Invoiceo Pro pages in the menu';
+
+  @override
+  String get proMenuSwitchSubtitle =>
+      'Suppliers, Purchases and Expenses, with a PRO tag. They show what the paid edition adds.';
 }

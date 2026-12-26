@@ -6100,4 +6100,224 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get settingsResetMessage =>
       'இந்தக் கணினியில் செயலியின் அமைப்புகள் கோப்பு சேதமடைந்ததால், செயலி புதிய கோப்பை உருவாக்கியது. உங்கள் பில்கள், வாடிக்கையாளர்கள், பொருட்கள் பாதுகாப்பாக உள்ளன. தானியங்கி காப்புப்பிரதியைப் பயன்படுத்தியிருந்தால், அதை மீண்டும் இயக்கவும்.';
+
+  @override
+  String get navSuppliers => 'சப்ளையர்கள்';
+
+  @override
+  String get navPurchases => 'கொள்முதல்';
+
+  @override
+  String get navExpenses => 'செலவுகள்';
+
+  @override
+  String get modernNavSectionPurchases => 'கொள்முதல்';
+
+  @override
+  String get proOfferTag => 'புதிது · அறிமுக விலை';
+
+  @override
+  String get proOfferTitle => 'Invoiceo Pro வந்துவிட்டது';
+
+  @override
+  String get proOfferSubtitle =>
+      'உங்கள் பில்லிங்குடன் சப்ளையர்கள், கொள்முதல், செலவுகளும் ஒரே செயலியில்.';
+
+  @override
+  String get proTickOwe => 'எந்த சப்ளையருக்கு எவ்வளவு பாக்கி என்று தெரியும்';
+
+  @override
+  String get proTickStock => 'கொள்முதலைப் பதிவு செய்தால் ஸ்டாக் தானாகக் கூடும்';
+
+  @override
+  String get proTickExpenses =>
+      'வாடகை, சம்பளம், தினசரி செலவுகளைக் குறித்து வையுங்கள்';
+
+  @override
+  String get proTickStay =>
+      'பழைய பில்களும் வாடிக்கையாளர்களும் அப்படியே இருக்கும்';
+
+  @override
+  String get proPaidOnce => 'ஒரு முறை மட்டும்';
+
+  @override
+  String proOfferUntil(String price, String date, String regular) {
+    return '$date வரை $price, பிறகு $regular';
+  }
+
+  @override
+  String proBuy(String price) {
+    return '$price-க்கு Pro வாங்குங்கள்';
+  }
+
+  @override
+  String get proSeeWhat => 'Pro-வில் என்ன உள்ளது';
+
+  @override
+  String get proNotNow => 'இப்போது வேண்டாம்';
+
+  @override
+  String get proDontShow => 'மீண்டும் காட்ட வேண்டாம்';
+
+  @override
+  String get proSlipBought => 'வாங்கியது';
+
+  @override
+  String get proSlipPaid => 'கொடுத்தது';
+
+  @override
+  String get proSlipReturned => 'திருப்பியது';
+
+  @override
+  String get proSlipOwe => 'தர வேண்டியது';
+
+  @override
+  String get proPageLead =>
+      'சப்ளையர்கள், கொள்முதல், செலவுகள் ஆகியவை Invoiceo Pro-வில் உள்ளன.';
+
+  @override
+  String get proSupplierTickDue =>
+      'இந்த வாரம் யாருக்குப் பணம் தர வேண்டும் என்று பாருங்கள்';
+
+  @override
+  String get proSupplierTickExpenses =>
+      'வாடகை, சம்பளம், தினசரி செலவுகள் ஒரே பட்டியலில்';
+
+  @override
+  String get proPurchaseTickGst =>
+      'GST தானாகக் கணக்கிடப்படும்: CGST + SGST, அல்லது IGST';
+
+  @override
+  String get proPurchaseTickDue =>
+      'சப்ளையர் தரும் கடன் நாட்களிலிருந்து கடைசித் தேதி';
+
+  @override
+  String get proPurchaseTickBill =>
+      'சப்ளையரின் பில்லையும் சேர்த்து வைக்கலாம்: PDF, Excel அல்லது போட்டோ';
+
+  @override
+  String get proPurchaseTickReturn =>
+      'டெபிட் நோட்டுடன் பொருளைத் திருப்பி அனுப்பலாம்';
+
+  @override
+  String get proExpenseTickMonth => 'இந்த மாதம் எவ்வளவு செலவு என்று பாருங்கள்';
+
+  @override
+  String get proExpenseTickVoucher => 'ஒவ்வொரு செலவுக்கும் வவுச்சர் அச்சிடலாம்';
+
+  @override
+  String get proExpenseTickPaidBy =>
+      'ரொக்கம், UPI, வங்கி: எப்படிக் கொடுத்தீர்கள் என்று தெரியும்';
+
+  @override
+  String get proExpenseTickTypes =>
+      'உங்களுக்கு வேண்டிய செலவு வகைகளைச் சேர்க்கலாம்';
+
+  @override
+  String get proSafeTitle =>
+      'உங்கள் பில்கள், வாடிக்கையாளர்கள், பொருட்கள் அப்படியே இருக்கும்';
+
+  @override
+  String get proSafeBody =>
+      'இந்தச் செயலியின் மேலேயே Pro-வை நிறுவி, அதே கடவுச்சொல்லால் உள்நுழையுங்கள். பழைய தரவின் நகலும் பாதுகாப்பாக இருக்கும்.';
+
+  @override
+  String get proPriceLineNoOffer =>
+      'ஒரு முறை மட்டும் செலுத்துங்கள். மாதக் கட்டணம் இல்லை.';
+
+  @override
+  String proGet(String price) {
+    return '$price-க்கு Pro வாங்குங்கள்';
+  }
+
+  @override
+  String get proSeePrice => 'விலையைப் பாருங்கள்';
+
+  @override
+  String get proSeeEverything => 'Pro-வில் என்னென்ன உள்ளது';
+
+  @override
+  String get proHideQuestion => 'தேவையில்லையா?';
+
+  @override
+  String get proHideLink => 'இந்த மூன்றையும் மெனுவிலிருந்து மறைக்கவும்';
+
+  @override
+  String proHiddenMessage(String settings, String page) {
+    return 'மெனுவிலிருந்து மறைக்கப்பட்டன. மீண்டும் காட்ட: $settings > $page.';
+  }
+
+  @override
+  String get proHiddenUndo => 'மீண்டும் காட்டு';
+
+  @override
+  String get proSupplierTickBills => 'ஒவ்வொரு சப்ளையரின் பில்கள், கொடுத்த பணம்';
+
+  @override
+  String proOnceTill(String date) {
+    return 'ஒரு முறை மட்டும், $date வரை';
+  }
+
+  @override
+  String get proRealPage =>
+      'இது Invoiceo Pro-வில் புதிய கொள்முதலைப் பதிவு செய்யும் பக்கம். இதில் இருப்பது ஒரு மாதிரிக் கடை.';
+
+  @override
+  String get proExpenseLead =>
+      'ஒவ்வொரு மாதமும் பணம் எங்கே போனது என்று பாருங்கள்.';
+
+  @override
+  String get proSampleRent => 'கடை வாடகை';
+
+  @override
+  String get proSampleSalary => 'ஊழியர் சம்பளம்';
+
+  @override
+  String get proSampleElectricity => 'மின்சாரம்';
+
+  @override
+  String get proSampleOther => 'போக்குவரத்து, பயணம், டீ';
+
+  @override
+  String get proPaidByBank => 'வங்கி மூலம் கொடுத்தது';
+
+  @override
+  String get proPaidInCash => 'ரொக்கமாகக் கொடுத்தது';
+
+  @override
+  String get proPaidByUpi => 'UPI மூலம் கொடுத்தது';
+
+  @override
+  String get proSpentThisMonth => 'இந்த மாதச் செலவு';
+
+  @override
+  String get proSampleShop => 'ஒரு மாதிரிக் கடை';
+
+  @override
+  String get proBillAbout => 'Windows-க்கு · ஒரு முறை மட்டும்';
+
+  @override
+  String get proBillFree => 'இலவசச் செயலியில் உள்ள அனைத்தும்';
+
+  @override
+  String proBillFrom(String date) {
+    return '$date முதல் விலை';
+  }
+
+  @override
+  String get proBillOffer => 'அறிமுகச் சலுகை';
+
+  @override
+  String get proBillYouPay => 'நீங்கள் செலுத்துவது';
+
+  @override
+  String get proSafeShort =>
+      'உங்கள் பில்கள், வாடிக்கையாளர்கள், பொருட்கள் அப்படியே இருக்கும். இந்தச் செயலியின் மேலேயே Pro-வை நிறுவுங்கள்.';
+
+  @override
+  String get proMenuSwitchLabel => 'Invoiceo Pro பக்கங்களை மெனுவில் காட்டு';
+
+  @override
+  String get proMenuSwitchSubtitle =>
+      'சப்ளையர்கள், கொள்முதல், செலவுகள், PRO என்ற குறியுடன். கட்டணப் பதிப்பில் என்ன கூடுதலாக உள்ளது என்று காட்டும்.';
 }

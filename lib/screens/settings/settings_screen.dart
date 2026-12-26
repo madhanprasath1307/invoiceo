@@ -214,6 +214,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       isCheckingUpdate: _isCheckingUpdate,
       updateCheckFailed: _updateCheckFailed,
       onCheckForUpdates: _checkForUpdatesNow,
+      showPro: widget.currentUser.isAdmin(),
     );
   }
 

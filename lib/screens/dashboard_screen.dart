@@ -58,6 +58,11 @@ import 'package:invoiceo/screens/product_management_screen_v2.dart';
 import 'package:invoiceo/screens/invoice_management_screen_v2.dart';
 import 'package:invoiceo/screens/auth/login_screen.dart';
 import 'package:invoiceo/screens/reports_screen.dart';
+import 'package:invoiceo/screens/pro_feature_page.dart';
+import 'package:invoiceo/providers/pro_menu_provider.dart';
+import 'package:invoiceo/services/pro_offer_service.dart';
+import 'package:invoiceo/widgets/pro_offer_dialog.dart';
+import 'package:invoiceo/widgets/pro_style.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 import 'package:invoiceo/common/app_config.dart';
@@ -144,14 +149,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     _loadUiLayout();
     _loadModernSidebarPref();
     _loadBusinessType();
+    unawaited(_loadProMenu());
     _loadCompanies();
     SessionManager.initialize(_onSessionTimeout);
     unawaited(_applyAutoSignOutSetting());
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _showSettingsResetNotice();
+      final notice = await _showSettingsResetNotice();
       if (!mounted) return;
       if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
-        await _checkForUpdates();
+        final update = await _checkForUpdates();
+        // One window per start: Pro waits for the next one.
+        if (!notice && !update) await _showProOffer();
       }
     });
     unawaited(UsageStatsService.onAppOpen());
@@ -271,6 +279,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     setState(() => _modernSidebarCollapsed = true);
   }
 
+  /// The free app's Invoiceo Pro pages: for an admin (who can buy it), where
+  /// Pro runs, unless they were hidden.
+  bool get _proAvailable =>
+      _currentUser.isAdmin() &&
+      ProOfferService.isAvailable(ref.read(appEditionConfigProvider));
+
+  Future<void> _loadProMenu() async {
+    final show = _proAvailable && !await ProOfferService.isMenuHidden();
+    if (mounted) ref.read(proMenuProvider.notifier).state = show;
+  }
+
+  /// "Invoiceo Pro is here", the first time the app opens each day, until
+  /// "Don't show again" is ticked: for an admin whose shop has already made a bill, while the launch price is on, and only when nothing
+  /// else is open.
+  Future<void> _showProOffer() async {
+    if (!_proAvailable ||
+        !await ProOfferService.isWindowDue() ||
+        await ProOfferService.isMenuHidden()) {
+      return;
+    }
+    if (!mounted) return;
+    final bills = await ref
+        .read(invoiceRepositoryProvider)
+        .getTotalInvoiceCountIncludingTrashed();
+    if (bills == 0) return;
+    final offer = await ProOfferService.current();
+    if (offer == null || !mounted || _selectedIndex != 0) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    await ProOfferService.markShown();
+    if (mounted) await ProOfferDialog.show(context, offer);
+  }
+
   void _toggleModernSidebar() {
     if (!mounted) return;
     setState(() => _modernSidebarCollapsed = !_modernSidebarCollapsed);
@@ -288,10 +328,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   /// Once, after a damaged settings file was replaced at start-up: the bills
   /// are safe, but automatic backup is off again until it is turned on. Kept
   /// for an admin, who can open the Backup settings.
-  Future<void> _showSettingsResetNotice() async {
+  /// True when it was shown.
+  Future<bool> _showSettingsResetNotice() async {
     final openBackup = _backupSettingsAction();
-    if (openBackup == null) return;
-    if (!await SettingsFileGuard.takeResetNotice() || !mounted) return;
+    if (openBackup == null) return false;
+    if (!await SettingsFileGuard.takeResetNotice() || !mounted) return false;
     final l10n = AppLocalizations.of(context)!;
     final open = await showDialog<bool>(
       context: context,
@@ -315,15 +356,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
     );
     if ((open ?? false) && mounted) openBackup();
+    return true;
   }
 
-  Future<void> _checkForUpdates() async {
+  /// True when the update window was shown.
+  Future<bool> _checkForUpdates() async {
     final info = await UpdateService.checkForUpdate();
-    if (info == null) return;
+    if (info == null) return false;
     if (info.hasUpdate && mounted) setState(() => _hasUpdate = true);
-    if (!await UpdateService.shouldNotify(info)) return;
-    if (!mounted) return;
+    if (!await UpdateService.shouldNotify(info)) return false;
+    if (!mounted) return false;
     await UpdateDialog.show(context, info);
+    return true;
   }
 
   @override
@@ -559,6 +603,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               openAccessibilityToken: _accessibilityJumpToken,
               openBackupToken: _backupJumpToken,
             ));
+      case 10 || 11 || 12:
+        // About Invoiceo Pro: one design for both layouts.
+        final feature = ProFeature.values[_selectedIndex - 10];
+        return ProFeaturePage(
+            key: ValueKey('pro_${feature.name}'),
+            feature: feature,
+            onOpen: (other) => _selectTab(10 + other.index),
+            onHidden: () => _selectTab(0));
       default:
         return Center(
             child:
@@ -803,6 +855,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             showUpdateDot: _hasUpdate,
             showProducts: _businessType != BusinessType.service,
             showServices: _businessType != BusinessType.product,
+            showPro: ref.watch(proMenuProvider),
           ),
           Expanded(
             child: Column(
@@ -815,6 +868,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   onUserAction: _onModernUserAction,
                   page: _selectedIndex,
                   pageTitle: _modernPageTitle(),
+                  pageTag: _selectedIndex >= 10 ? const ProTag(size: 11) : null,
                   header: _modernHeader,
                 ),
                 Expanded(
@@ -845,6 +899,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       9 => l10n.navServices,
       7 => l10n.navReports,
       8 => l10n.navSettings,
+      10 || 11 || 12 =>
+        proFeatureName(l10n, ProFeature.values[_selectedIndex - 10]),
       _ => l10n.navDashboard,
     };
   }
@@ -1173,6 +1229,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     _buildNavItem(8, Icons.settings_outlined, Icons.settings,
                         AppLocalizations.of(context)!.navSettings,
                         showDot: _hasUpdate),
+                    // Last, so nobody's Settings moves down in a short window.
+                    if (ref.watch(proMenuProvider)) ...[
+                      _buildNavItem(
+                          10,
+                          Icons.local_shipping_outlined,
+                          Icons.local_shipping,
+                          AppLocalizations.of(context)!.navSuppliers,
+                          pro: true),
+                      _buildNavItem(
+                          11,
+                          Icons.shopping_cart_outlined,
+                          Icons.shopping_cart,
+                          AppLocalizations.of(context)!.navPurchases,
+                          pro: true),
+                      _buildNavItem(12, Icons.payments_outlined, Icons.payments,
+                          AppLocalizations.of(context)!.navExpenses,
+                          pro: true),
+                    ],
                   ],
                 ),
               ),
@@ -1533,7 +1607,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildNavItem(
       int index, IconData outlinedIcon, IconData filledIcon, String label,
-      {bool showDot = false}) {
+      {bool showDot = false, bool pro = false}) {
     final selected = _selectedIndex == index;
     final primary = Theme.of(context).primaryColor;
 
@@ -1661,6 +1735,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         ),
                       ),
                     ),
+                    if (pro) ...[const ProTag(size: 9), const SizedBox(width: 6)],
                     if (selected)
                       Container(
                         width: 3,

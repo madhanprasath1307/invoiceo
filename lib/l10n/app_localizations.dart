@@ -9962,6 +9962,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app\'s settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again.'**
   String get settingsResetMessage;
+
+  /// Menu item (Invoiceo Pro page)
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get navSuppliers;
+
+  /// Menu item (Invoiceo Pro page)
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get navPurchases;
+
+  /// Menu item (Invoiceo Pro page)
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get navExpenses;
+
+  /// Heading of the menu group with the Invoiceo Pro pages
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get modernNavSectionPurchases;
+
+  /// Small label on the Invoiceo Pro window
+  ///
+  /// In en, this message translates to:
+  /// **'New · Launch price'**
+  String get proOfferTag;
+
+  /// No description provided for @proOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiceo Pro is here'**
+  String get proOfferTitle;
+
+  /// No description provided for @proOfferSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your billing, plus suppliers, purchases and expenses in the same app.'**
+  String get proOfferSubtitle;
+
+  /// No description provided for @proTickOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'Know what you owe every supplier'**
+  String get proTickOwe;
+
+  /// No description provided for @proTickStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a purchase, and your stock goes up'**
+  String get proTickStock;
+
+  /// No description provided for @proTickExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Note rent, salary and daily expenses'**
+  String get proTickExpenses;
+
+  /// No description provided for @proTickStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your old bills and customers stay'**
+  String get proTickStay;
+
+  /// Beside the price: one payment, not monthly
+  ///
+  /// In en, this message translates to:
+  /// **'paid once'**
+  String get proPaidOnce;
+
+  /// No description provided for @proOfferUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} till {date}, then {regular}'**
+  String proOfferUntil(String price, String date, String regular);
+
+  /// No description provided for @proBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Pro for {price}'**
+  String proBuy(String price);
+
+  /// No description provided for @proSeeWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is in Pro'**
+  String get proSeeWhat;
+
+  /// No description provided for @proNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get proNotNow;
+
+  /// No description provided for @proDontShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t show again'**
+  String get proDontShow;
+
+  /// A supplier's sum: goods bought from them
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get proSlipBought;
+
+  /// A supplier's sum: money paid to them
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get proSlipPaid;
+
+  /// A supplier's sum: goods sent back
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get proSlipReturned;
+
+  /// A supplier's sum: what is left to pay
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get proSlipOwe;
+
+  /// No description provided for @proPageLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers, purchases and expenses are part of Invoiceo Pro.'**
+  String get proPageLead;
+
+  /// No description provided for @proSupplierTickDue.
+  ///
+  /// In en, this message translates to:
+  /// **'See which payments are due this week'**
+  String get proSupplierTickDue;
+
+  /// No description provided for @proSupplierTickExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, salary and daily expenses in one list'**
+  String get proSupplierTickExpenses;
+
+  /// No description provided for @proPurchaseTickGst.
+  ///
+  /// In en, this message translates to:
+  /// **'GST worked out: CGST + SGST, or IGST'**
+  String get proPurchaseTickGst;
+
+  /// No description provided for @proPurchaseTickDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date from the supplier’s credit days'**
+  String get proPurchaseTickDue;
+
+  /// No description provided for @proPurchaseTickBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the supplier’s bill: PDF, Excel or photo'**
+  String get proPurchaseTickBill;
+
+  /// No description provided for @proPurchaseTickReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send goods back with a debit note'**
+  String get proPurchaseTickReturn;
+
+  /// No description provided for @proExpenseTickMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'See what you spent this month'**
+  String get proExpenseTickMonth;
+
+  /// No description provided for @proExpenseTickVoucher.
+  ///
+  /// In en, this message translates to:
+  /// **'Print a voucher for every payment'**
+  String get proExpenseTickVoucher;
+
+  /// No description provided for @proExpenseTickPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'See how each was paid: cash, UPI, bank'**
+  String get proExpenseTickPaidBy;
+
+  /// No description provided for @proExpenseTickTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own types of expense'**
+  String get proExpenseTickTypes;
+
+  /// No description provided for @proSafeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bills, customers and products stay'**
+  String get proSafeTitle;
+
+  /// No description provided for @proSafeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Pro over this app and sign in with the same password. A copy of your old data is kept.'**
+  String get proSafeBody;
+
+  /// No description provided for @proPriceLineNoOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once. No monthly charge.'**
+  String get proPriceLineNoOffer;
+
+  /// No description provided for @proGet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Pro for {price}'**
+  String proGet(String price);
+
+  /// No description provided for @proSeePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'See the price'**
+  String get proSeePrice;
+
+  /// No description provided for @proSeeEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'See everything in Pro'**
+  String get proSeeEverything;
+
+  /// No description provided for @proHideQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed?'**
+  String get proHideQuestion;
+
+  /// No description provided for @proHideLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide these three from the menu'**
+  String get proHideLink;
+
+  /// No description provided for @proHiddenMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden from the menu. To bring them back: {settings} > {page}.'**
+  String proHiddenMessage(String settings, String page);
+
+  /// No description provided for @proHiddenUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get proHiddenUndo;
+
+  /// On the small Suppliers card
+  ///
+  /// In en, this message translates to:
+  /// **'Every supplier’s bills and payments'**
+  String get proSupplierTickBills;
+
+  /// After the price
+  ///
+  /// In en, this message translates to:
+  /// **'paid once, till {date}'**
+  String proOnceTill(String date);
+
+  /// No description provided for @proRealPage.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the New Purchase page in Invoiceo Pro, shown with a sample shop.'**
+  String get proRealPage;
+
+  /// No description provided for @proExpenseLead.
+  ///
+  /// In en, this message translates to:
+  /// **'See where the money went, month by month.'**
+  String get proExpenseLead;
+
+  /// No description provided for @proSampleRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop rent'**
+  String get proSampleRent;
+
+  /// No description provided for @proSampleSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff salary'**
+  String get proSampleSalary;
+
+  /// No description provided for @proSampleElectricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get proSampleElectricity;
+
+  /// No description provided for @proSampleOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport, travel and tea'**
+  String get proSampleOther;
+
+  /// No description provided for @proPaidByBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by bank'**
+  String get proPaidByBank;
+
+  /// No description provided for @proPaidInCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in cash'**
+  String get proPaidInCash;
+
+  /// No description provided for @proPaidByUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by UPI'**
+  String get proPaidByUpi;
+
+  /// No description provided for @proSpentThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent this month'**
+  String get proSpentThisMonth;
+
+  /// Under a sum: these are not the user's own numbers
+  ///
+  /// In en, this message translates to:
+  /// **'A sample shop'**
+  String get proSampleShop;
+
+  /// No description provided for @proBillAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'For Windows · paid once'**
+  String get proBillAbout;
+
+  /// No description provided for @proBillFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in the free app'**
+  String get proBillFree;
+
+  /// The later, higher price
+  ///
+  /// In en, this message translates to:
+  /// **'Price from {date}'**
+  String proBillFrom(String date);
+
+  /// The amount taken off
+  ///
+  /// In en, this message translates to:
+  /// **'Launch offer'**
+  String get proBillOffer;
+
+  /// Total of the bill
+  ///
+  /// In en, this message translates to:
+  /// **'You pay'**
+  String get proBillYouPay;
+
+  /// No description provided for @proSafeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bills, customers and products stay. Install Pro over this app and sign in as before.'**
+  String get proSafeShort;
+
+  /// No description provided for @proMenuSwitchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Invoiceo Pro pages in the menu'**
+  String get proMenuSwitchLabel;
+
+  /// No description provided for @proMenuSwitchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers, Purchases and Expenses, with a PRO tag. They show what the paid edition adds.'**
+  String get proMenuSwitchSubtitle;
 }
 
 class _AppLocalizationsDelegate

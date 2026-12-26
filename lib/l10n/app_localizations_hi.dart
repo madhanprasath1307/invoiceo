@@ -5967,4 +5967,215 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsResetMessage =>
       'इस कंप्यूटर पर ऐप की सेटिंग्स फ़ाइल खराब हो गई थी, इसलिए ऐप ने नई फ़ाइल बनाई है। आपके बिल, ग्राहक और उत्पाद सुरक्षित हैं। अगर आप स्वचालित बैकअप का उपयोग करते थे, तो कृपया उसे फिर से चालू करें।';
+
+  @override
+  String get navSuppliers => 'सप्लायर';
+
+  @override
+  String get navPurchases => 'खरीद';
+
+  @override
+  String get navExpenses => 'खर्चे';
+
+  @override
+  String get modernNavSectionPurchases => 'खरीद';
+
+  @override
+  String get proOfferTag => 'नया · लॉन्च कीमत';
+
+  @override
+  String get proOfferTitle => 'Invoiceo Pro आ गया है';
+
+  @override
+  String get proOfferSubtitle =>
+      'आपकी बिलिंग के साथ सप्लायर, खरीद और खर्चे भी, एक ही ऐप में।';
+
+  @override
+  String get proTickOwe => 'हर सप्लायर को कितना देना है, हमेशा पता रहेगा';
+
+  @override
+  String get proTickStock => 'खरीद दर्ज करें, स्टॉक अपने आप बढ़ जाएगा';
+
+  @override
+  String get proTickExpenses => 'किराया, सैलरी और रोज़ के खर्चे लिखकर रखें';
+
+  @override
+  String get proTickStay => 'आपके पुराने बिल और ग्राहक बने रहेंगे';
+
+  @override
+  String get proPaidOnce => 'सिर्फ़ एक बार';
+
+  @override
+  String proOfferUntil(String price, String date, String regular) {
+    return '$date तक $price, उसके बाद $regular';
+  }
+
+  @override
+  String proBuy(String price) {
+    return '$price में Pro खरीदें';
+  }
+
+  @override
+  String get proSeeWhat => 'Pro में क्या है';
+
+  @override
+  String get proNotNow => 'अभी नहीं';
+
+  @override
+  String get proDontShow => 'दोबारा न दिखाएँ';
+
+  @override
+  String get proSlipBought => 'खरीदा';
+
+  @override
+  String get proSlipPaid => 'दिया';
+
+  @override
+  String get proSlipReturned => 'लौटाया';
+
+  @override
+  String get proSlipOwe => 'देना बाकी';
+
+  @override
+  String get proPageLead => 'सप्लायर, खरीद और खर्चे Invoiceo Pro में हैं।';
+
+  @override
+  String get proSupplierTickDue => 'देखें कि इस हफ़्ते किसे भुगतान करना है';
+
+  @override
+  String get proSupplierTickExpenses =>
+      'किराया, सैलरी और रोज़ के खर्चे एक ही सूची में';
+
+  @override
+  String get proPurchaseTickGst =>
+      'GST अपने आप निकलता है: CGST + SGST, या IGST';
+
+  @override
+  String get proPurchaseTickDue =>
+      'सप्लायर के उधार के दिनों से भुगतान की आख़िरी तारीख';
+
+  @override
+  String get proPurchaseTickBill =>
+      'सप्लायर का बिल भी साथ रखें: PDF, Excel या फ़ोटो';
+
+  @override
+  String get proPurchaseTickReturn => 'डेबिट नोट के साथ सामान लौटाएँ';
+
+  @override
+  String get proExpenseTickMonth => 'देखें कि इस महीने कितना खर्च हुआ';
+
+  @override
+  String get proExpenseTickVoucher => 'हर भुगतान का वाउचर प्रिंट करें';
+
+  @override
+  String get proExpenseTickPaidBy =>
+      'नकद, UPI या बैंक: हर भुगतान कैसे हुआ, दिखेगा';
+
+  @override
+  String get proExpenseTickTypes => 'अपने हिसाब से खर्च के प्रकार जोड़ें';
+
+  @override
+  String get proSafeTitle => 'आपके बिल, ग्राहक और प्रोडक्ट बने रहेंगे';
+
+  @override
+  String get proSafeBody =>
+      'Pro को इसी ऐप के ऊपर इंस्टॉल करें और उसी पासवर्ड से साइन इन करें। आपके पुराने डेटा की एक कॉपी भी रहती है।';
+
+  @override
+  String get proPriceLineNoOffer => 'एक बार भुगतान। कोई मासिक शुल्क नहीं।';
+
+  @override
+  String proGet(String price) {
+    return '$price में Pro लें';
+  }
+
+  @override
+  String get proSeePrice => 'कीमत देखें';
+
+  @override
+  String get proSeeEverything => 'Pro में सब कुछ देखें';
+
+  @override
+  String get proHideQuestion => 'ज़रूरत नहीं है?';
+
+  @override
+  String get proHideLink => 'इन तीनों को मेन्यू से हटाएँ';
+
+  @override
+  String proHiddenMessage(String settings, String page) {
+    return 'मेन्यू से हटा दिए गए। वापस लाने के लिए: $settings > $page।';
+  }
+
+  @override
+  String get proHiddenUndo => 'वापस लाएँ';
+
+  @override
+  String get proSupplierTickBills => 'हर सप्लायर के बिल और भुगतान';
+
+  @override
+  String proOnceTill(String date) {
+    return 'सिर्फ़ एक बार, $date तक';
+  }
+
+  @override
+  String get proRealPage =>
+      'यह Invoiceo Pro में नई खरीद दर्ज करने का पेज है। इसमें एक नमूना दुकान दिखाई गई है।';
+
+  @override
+  String get proExpenseLead => 'हर महीने देखें कि पैसा कहाँ गया।';
+
+  @override
+  String get proSampleRent => 'दुकान का किराया';
+
+  @override
+  String get proSampleSalary => 'स्टाफ़ की सैलरी';
+
+  @override
+  String get proSampleElectricity => 'बिजली';
+
+  @override
+  String get proSampleOther => 'ट्रांसपोर्ट, यात्रा और चाय';
+
+  @override
+  String get proPaidByBank => 'बैंक से दिया';
+
+  @override
+  String get proPaidInCash => 'नकद दिया';
+
+  @override
+  String get proPaidByUpi => 'UPI से दिया';
+
+  @override
+  String get proSpentThisMonth => 'इस महीने का खर्च';
+
+  @override
+  String get proSampleShop => 'एक नमूना दुकान';
+
+  @override
+  String get proBillAbout => 'Windows के लिए · सिर्फ़ एक बार';
+
+  @override
+  String get proBillFree => 'फ़्री ऐप की सारी सुविधाएँ';
+
+  @override
+  String proBillFrom(String date) {
+    return '$date से कीमत';
+  }
+
+  @override
+  String get proBillOffer => 'लॉन्च ऑफ़र';
+
+  @override
+  String get proBillYouPay => 'आपको देना है';
+
+  @override
+  String get proSafeShort =>
+      'आपके बिल, ग्राहक और प्रोडक्ट बने रहेंगे। Pro को इसी ऐप के ऊपर इंस्टॉल करें।';
+
+  @override
+  String get proMenuSwitchLabel => 'Invoiceo Pro के पेज मेन्यू में दिखाएँ';
+
+  @override
+  String get proMenuSwitchSubtitle =>
+      'सप्लायर, खरीद और खर्चे, PRO निशान के साथ। ये बताते हैं कि पेड एडिशन में और क्या मिलता है।';
 }

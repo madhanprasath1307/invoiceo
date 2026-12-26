@@ -13,8 +13,8 @@
       "id": "faq_free",
       "category": "general",
       "question": "Is Invoiceo completely free?",
-      "answer": "Yes — Invoiceo is **100% free**. No subscriptions, no hidden fees, and no premium tiers.\n\nIt is open source under the **MIT License** and is based on **Invoiso** by ANOOP P. The source code is at https://github.com/Maddy-1303/invoiceo.",
-      "keywords": ["free", "subscription", "price", "cost", "premium"]
+      "answer": "Yes. Invoiceo is **100% free**, with no subscription, no hidden fees and no limit on bills.\n\n**Invoiceo Pro** is a separate app for Windows, paid once, that adds suppliers, purchases and expenses. You never need it to keep using Invoiceo.\n\nIt is open source under the **MIT License** and is based on **Invoiso** by ANOOP P. The source code is at https://github.com/Maddy-1303/invoiceo.",
+      "keywords": ["free", "subscription", "price", "cost", "premium", "pro", "suppliers", "purchases", "expenses"]
     },
     {
       "id": "faq_offline",
@@ -181,7 +181,7 @@
       "id": "faq_vyapar",
       "category": "technical",
       "question": "Is Invoiceo a free alternative to Vyapar?",
-      "answer": "Yes. Invoiceo is a free, open-source alternative to **Vyapar** for Windows, Linux, and macOS.\n\nUnlike Vyapar, Invoiceo needs **no account or phone signup**, is completely free with **no paid tier**, and is open source under the MIT License (based on **Invoiso** by ANOOP P; source at https://github.com/Maddy-1303/invoiceo). Both apps support offline billing and GST-ready invoices with UPI QR codes — but Invoiceo also runs on **Linux and macOS**, which Vyapar doesn't.",
+      "answer": "Yes. Invoiceo is a free, open-source alternative to **Vyapar** for Windows, Linux, and macOS.\n\nUnlike Vyapar, Invoiceo needs **no account or phone signup**, is free for billing with **no subscription**, and is open source under the MIT License (based on **Invoiso** by ANOOP P; source at https://github.com/Maddy-1303/invoiceo). Both apps support offline billing and GST-ready invoices with UPI QR codes — but Invoiceo also runs on **Linux and macOS**, which Vyapar doesn't.",
       "keywords": ["vyapar", "alternative", "comparison"]
     },
     {

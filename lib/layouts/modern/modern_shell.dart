@@ -8,13 +8,15 @@ import 'package:invoiceo/l10n/app_localizations.dart';
 import 'package:invoiceo/layouts/modern/modern_page_header.dart';
 import 'package:invoiceo/models/company_profile.dart';
 import 'package:invoiceo/theme/brand_colors.dart';
+import 'package:invoiceo/widgets/pro_style.dart';
 
 /// Left sidebar: logo, company switcher, grouped navigation, and Help & Support
 /// at the bottom (under a line). The reduce button folds it to an icon rail.
 ///
 /// Page numbers are the dashboard's: 0 Dashboard, 1 New Invoice, 2 Invoices,
 /// 3 Quotations, 4 Receipts, 5 Customers, 6 Products, 7 Reports, 8 Settings,
-/// 9 Services (drawn under Catalog, after Products).
+/// 9 Services (drawn under Catalog, after Products). With [showPro]: 10
+/// Suppliers, 11 Purchases, 12 Expenses, which open a page about Invoiceo Pro.
 class ModernSidebar extends StatelessWidget {
   const ModernSidebar({
     super.key,
@@ -31,11 +33,15 @@ class ModernSidebar extends StatelessWidget {
     this.showUpdateDot = false,
     this.showProducts = true,
     this.showServices = true,
+    this.showPro = false,
   });
 
   /// Products and Services follow the business type (Settings > Company).
   final bool showProducts;
   final bool showServices;
+
+  /// The Invoiceo Pro pages, each with a PRO tag.
+  final bool showPro;
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
@@ -65,15 +71,17 @@ class ModernSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
       builder: (context, c) =>
-          _build(context, _SidebarDensity.forHeight(c.maxHeight)));
+          _build(context, _SidebarDensity.forHeight(c.maxHeight, pro: showPro)));
 
   Widget _build(BuildContext context, _SidebarDensity d) {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    Widget item(int index, IconData icon, String label, {bool dot = false}) =>
+    Widget item(int index, IconData icon, String label,
+            {bool dot = false, bool pro = false}) =>
         _ModernNavItem(
+          pro: pro,
           icon: icon,
           label: label,
           selected: selectedIndex == index,
@@ -85,18 +93,30 @@ class ModernSidebar extends StatelessWidget {
 
     Widget section(String title) => compact
         ? SizedBox(height: d.compactSectionGap)
-        : Padding(
-            padding: d.sectionPadding,
-            child: Text(
-              title.toUpperCase(),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.9,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          );
+        : !d.sectionTitles
+            // A very short window: a thin line instead of the title.
+            ? SizedBox(
+                height: d.compactSectionGap,
+                child: Center(
+                  child: Divider(
+                      height: 1,
+                      indent: 22,
+                      endIndent: 16,
+                      color: scheme.outlineVariant),
+                ),
+              )
+            : Padding(
+                padding: d.sectionPadding,
+                child: Text(
+                  title.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.9,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              );
 
     return Container(
       key: const ValueKey('modernSidebar'),
@@ -178,6 +198,14 @@ class ModernSidebar extends StatelessWidget {
                   item(6, Icons.inventory_2_outlined, l10n.navProducts),
                 if (showServices)
                   item(9, Icons.design_services_outlined, l10n.navServices),
+                if (showPro) ...[
+                  section(l10n.modernNavSectionPurchases),
+                  item(10, Icons.local_shipping_outlined, l10n.navSuppliers,
+                      pro: true),
+                  item(11, Icons.shopping_cart_outlined, l10n.navPurchases,
+                      pro: true),
+                  item(12, Icons.payments_outlined, l10n.navExpenses, pro: true),
+                ],
                 section(l10n.modernNavSectionBusiness),
                 item(7, Icons.bar_chart_outlined, l10n.navReports),
                 item(8, Icons.settings_outlined, l10n.navSettings,
@@ -300,6 +328,7 @@ class ModernSidebar extends StatelessWidget {
 /// fit.
 class _SidebarDensity {
   const _SidebarDensity({
+    this.sectionTitles = true,
     required this.itemHeight,
     required this.sectionPadding,
     required this.compactSectionGap,
@@ -313,6 +342,8 @@ class _SidebarDensity {
     required this.helpBottom,
   });
 
+  /// False: a thin line ([compactSectionGap] high) instead of each title.
+  final bool sectionTitles;
   final double itemHeight;
   final EdgeInsets sectionPadding;
   final double compactSectionGap;
@@ -367,12 +398,44 @@ class _SidebarDensity {
     helpBottom: 4,
   );
 
+  /// [minimal] and [micro]: only with the Pro pages in a short window.
+  static const minimal = _SidebarDensity(
+    itemHeight: 30,
+    sectionPadding: EdgeInsets.fromLTRB(22, 4, 16, 2),
+    compactSectionGap: 4,
+    logoPadding: EdgeInsets.fromLTRB(18, 4, 8, 2),
+    logoHeight: 32,
+    compactLogoPadding: EdgeInsets.only(top: 4),
+    compactLogoHeight: 28,
+    pillVertical: 2,
+    listGap: 2,
+    helpTop: 2,
+    helpBottom: 2,
+  );
+
+  static const micro = _SidebarDensity(
+    sectionTitles: false,
+    itemHeight: 27,
+    sectionPadding: EdgeInsets.zero,
+    compactSectionGap: 7,
+    logoPadding: EdgeInsets.fromLTRB(18, 2, 8, 0),
+    logoHeight: 28,
+    compactLogoPadding: EdgeInsets.only(top: 2),
+    compactLogoHeight: 22,
+    pillVertical: 2,
+    listGap: 2,
+    helpTop: 2,
+    helpBottom: 2,
+  );
+
   /// The full look needs about 760 px, [dense] about 650 and [tight] about
-  /// 560 (all ten pages shown).
-  static _SidebarDensity forHeight(double height) {
-    if (!height.isFinite || height >= 780) return full;
-    if (height >= 660) return dense;
-    return tight;
+  /// 560 (all ten pages shown). The three Pro pages and their title ([pro])
+  /// need about 170, 145 and 125 px more.
+  static _SidebarDensity forHeight(double height, {bool pro = false}) {
+    if (!height.isFinite || height >= 780 + (pro ? 175 : 0)) return full;
+    if (height >= 660 + (pro ? 150 : 0)) return dense;
+    if (!pro || height >= 695) return tight;
+    return height >= 655 ? minimal : micro;
   }
 }
 
@@ -384,8 +447,12 @@ class _ModernNavItem extends StatelessWidget {
     required this.compact,
     required this.onTap,
     this.showDot = false,
+    this.pro = false,
     this.height = 42,
   });
+
+  /// Part of Invoiceo Pro: a gold tag (a gold dot on the icon rail).
+  final bool pro;
 
   final IconData icon;
   final String label;
@@ -418,6 +485,17 @@ class _ModernNavItem extends StatelessWidget {
                   color: Colors.red, shape: BoxShape.circle),
             ),
           ),
+        if (pro && compact)
+          Positioned(
+            right: -3,
+            top: -3,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                  color: Color(0xFFF2B21B), shape: BoxShape.circle),
+            ),
+          ),
       ],
     );
 
@@ -446,6 +524,7 @@ class _ModernNavItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
+              if (pro) ...[const ProTag(), const SizedBox(width: 10)],
             ],
           );
 
@@ -520,6 +599,7 @@ class ModernTopBar extends StatelessWidget {
     required this.onUserAction,
     this.page = 0,
     this.pageTitle,
+    this.pageTag,
     this.header,
   });
 
@@ -534,6 +614,9 @@ class ModernTopBar extends StatelessWidget {
   /// [pageTitle] when the page has not sent one.
   final int page;
   final String? pageTitle;
+
+  /// Beside [pageTitle], e.g. the PRO tag.
+  final Widget? pageTag;
   final ValueListenable<ModernPageHeader?>? header;
 
   @override
@@ -605,10 +688,16 @@ class ModernTopBar extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(title,
-              maxLines: 1,
-              style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w800, height: 1.2)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(title,
+                maxLines: 1,
+                style: const TextStyle(
+                    fontSize: 20, fontWeight: FontWeight.w800, height: 1.2)),
+            if (h == null && pageTag != null) ...[
+              const SizedBox(width: 12),
+              pageTag!,
+            ],
+          ]),
         ),
         if (subtitle != null && subtitle.isNotEmpty)
           Text(subtitle,

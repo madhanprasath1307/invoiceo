@@ -4045,5 +4045,163 @@
   "csvServicesOnServicesPage": "Services are listed on the Services page.",
   "csvProductsOnProductsPage": "Products are listed on the Products page.",
   "settingsResetTitle": "Some settings were reset",
-  "settingsResetMessage": "The app's settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again."
+  "settingsResetMessage": "The app's settings file on this computer was damaged, so the app started a new one. Your bills, customers and products are safe. If you used automatic backup, please turn it on again.",
+  "navSuppliers": "Suppliers",
+  "@navSuppliers": {
+    "description": "Menu item (Invoiceo Pro page)"
+  },
+  "navPurchases": "Purchases",
+  "@navPurchases": {
+    "description": "Menu item (Invoiceo Pro page)"
+  },
+  "navExpenses": "Expenses",
+  "@navExpenses": {
+    "description": "Menu item (Invoiceo Pro page)"
+  },
+  "modernNavSectionPurchases": "Purchases",
+  "@modernNavSectionPurchases": {
+    "description": "Heading of the menu group with the Invoiceo Pro pages"
+  },
+  "proOfferTag": "New · Launch price",
+  "@proOfferTag": {
+    "description": "Small label on the Invoiceo Pro window"
+  },
+  "proOfferTitle": "Invoiceo Pro is here",
+  "proOfferSubtitle": "Your billing, plus suppliers, purchases and expenses in the same app.",
+  "proTickOwe": "Know what you owe every supplier",
+  "proTickStock": "Enter a purchase, and your stock goes up",
+  "proTickExpenses": "Note rent, salary and daily expenses",
+  "proTickStay": "Your old bills and customers stay",
+  "proPaidOnce": "paid once",
+  "@proPaidOnce": {
+    "description": "Beside the price: one payment, not monthly"
+  },
+  "proOfferUntil": "{price} till {date}, then {regular}",
+  "@proOfferUntil": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "regular": {
+        "type": "String"
+      }
+    }
+  },
+  "proBuy": "Buy Pro for {price}",
+  "@proBuy": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proSeeWhat": "See what is in Pro",
+  "proNotNow": "Not now",
+  "proDontShow": "Don’t show again",
+  "proSlipBought": "Bought",
+  "@proSlipBought": {
+    "description": "A supplier's sum: goods bought from them"
+  },
+  "proSlipPaid": "Paid",
+  "@proSlipPaid": {
+    "description": "A supplier's sum: money paid to them"
+  },
+  "proSlipReturned": "Returned",
+  "@proSlipReturned": {
+    "description": "A supplier's sum: goods sent back"
+  },
+  "proSlipOwe": "You owe",
+  "@proSlipOwe": {
+    "description": "A supplier's sum: what is left to pay"
+  },
+  "proPageLead": "Suppliers, purchases and expenses are part of Invoiceo Pro.",
+  "proSupplierTickDue": "See which payments are due this week",
+  "proSupplierTickExpenses": "Rent, salary and daily expenses in one list",
+  "proPurchaseTickGst": "GST worked out: CGST + SGST, or IGST",
+  "proPurchaseTickDue": "Due date from the supplier’s credit days",
+  "proPurchaseTickBill": "Keep the supplier’s bill: PDF, Excel or photo",
+  "proPurchaseTickReturn": "Send goods back with a debit note",
+  "proExpenseTickMonth": "See what you spent this month",
+  "proExpenseTickVoucher": "Print a voucher for every payment",
+  "proExpenseTickPaidBy": "See how each was paid: cash, UPI, bank",
+  "proExpenseTickTypes": "Add your own types of expense",
+  "proSafeTitle": "Your bills, customers and products stay",
+  "proSafeBody": "Install Pro over this app and sign in with the same password. A copy of your old data is kept.",
+  "proPriceLineNoOffer": "Pay once. No monthly charge.",
+  "proGet": "Get Pro for {price}",
+  "@proGet": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proSeePrice": "See the price",
+  "proSeeEverything": "See everything in Pro",
+  "proHideQuestion": "Not needed?",
+  "proHideLink": "Hide these three from the menu",
+  "proHiddenMessage": "Hidden from the menu. To bring them back: {settings} > {page}.",
+  "@proHiddenMessage": {
+    "placeholders": {
+      "settings": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "proHiddenUndo": "Undo",
+  "proSupplierTickBills": "Every supplier’s bills and payments",
+  "@proSupplierTickBills": {
+    "description": "On the small Suppliers card"
+  },
+  "proOnceTill": "paid once, till {date}",
+  "@proOnceTill": {
+    "description": "After the price",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "proRealPage": "This is the New Purchase page in Invoiceo Pro, shown with a sample shop.",
+  "proExpenseLead": "See where the money went, month by month.",
+  "proSampleRent": "Shop rent",
+  "proSampleSalary": "Staff salary",
+  "proSampleElectricity": "Electricity",
+  "proSampleOther": "Transport, travel and tea",
+  "proPaidByBank": "Paid by bank",
+  "proPaidInCash": "Paid in cash",
+  "proPaidByUpi": "Paid by UPI",
+  "proSpentThisMonth": "Spent this month",
+  "proSampleShop": "A sample shop",
+  "@proSampleShop": {
+    "description": "Under a sum: these are not the user's own numbers"
+  },
+  "proBillAbout": "For Windows · paid once",
+  "proBillFree": "Everything in the free app",
+  "proBillFrom": "Price from {date}",
+  "@proBillFrom": {
+    "description": "The later, higher price",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "proBillOffer": "Launch offer",
+  "@proBillOffer": {
+    "description": "The amount taken off"
+  },
+  "proBillYouPay": "You pay",
+  "@proBillYouPay": {
+    "description": "Total of the bill"
+  },
+  "proSafeShort": "Your bills, customers and products stay. Install Pro over this app and sign in as before.",
+  "proMenuSwitchLabel": "Show the Invoiceo Pro pages in the menu",
+  "proMenuSwitchSubtitle": "Suppliers, Purchases and Expenses, with a PRO tag. They show what the paid edition adds."
 }

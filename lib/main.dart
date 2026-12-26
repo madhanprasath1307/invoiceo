@@ -100,6 +100,10 @@ Future<void> main() async {
           ['Invoiceo (based on Invoiso © 2025 ANOOP P)'], text);
     }
   });
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/OFL-Fraunces-Manrope.txt');
+    yield LicenseEntryWithLineBreaks(['Fraunces', 'Manrope'], text);
+  });
   await LegacyDataMigration.runAtStartup(); // copy-only, before the database opens
   final settingsRepaired = await SettingsFileGuard.runAtStartup();
   await CompanyRegistryService.ensureDefaultCompanyRegistered(

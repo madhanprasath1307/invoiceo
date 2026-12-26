@@ -7,9 +7,12 @@ import 'package:invoiceo/common/constants.dart';
 import 'package:invoiceo/l10n/app_localizations.dart';
 import 'package:invoiceo/layouts/modern/modern_page_header.dart';
 import 'package:invoiceo/providers/app_config_provider.dart';
+import 'package:invoiceo/providers/pro_menu_provider.dart';
+import 'package:invoiceo/services/pro_offer_service.dart';
 import 'package:invoiceo/services/update_service.dart';
 import 'package:invoiceo/services/usage_stats_service.dart';
 import 'package:invoiceo/theme/brand_colors.dart';
+import 'package:invoiceo/widgets/pro_highlights_card.dart';
 
 class AppInfoScreen extends ConsumerStatefulWidget {
   final UpdateInfo? updateInfo;
@@ -17,12 +20,16 @@ class AppInfoScreen extends ConsumerStatefulWidget {
   final bool updateCheckFailed;
   final VoidCallback onCheckForUpdates;
 
+  /// For an admin: what Invoiceo Pro adds, and a switch for its pages in the menu.
+  final bool showPro;
+
   const AppInfoScreen({
     super.key,
     required this.updateInfo,
     required this.isCheckingUpdate,
     required this.updateCheckFailed,
     required this.onCheckForUpdates,
+    this.showPro = false,
   });
 
   @override
@@ -46,6 +53,7 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen>
     final primaryColor = Theme.of(context).primaryColor;
     final cfg = ref.watch(appEditionConfigProvider);
     final l10n = AppLocalizations.of(context)!;
+    final showPro = widget.showPro && ProOfferService.isAvailable(cfg);
 
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
@@ -147,6 +155,15 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen>
 
                 const SizedBox(height: 20),
 
+                // ── Invoiceo Pro ─────────────────────────────────────────
+                if (showPro) ...[
+                  // As wide as the cards around it, which have this margin.
+                  const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4),
+                      child: ProHighlightsCard()),
+                  const SizedBox(height: 20),
+                ],
+
                 // ── Two info cards ───────────────────────────────────────
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,6 +230,11 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen>
                 if (!AppConfig.kIsCloud && _usageStatsOn != null) ...[
                   const SizedBox(height: 20),
                   _buildUsageStatsCard(),
+                ],
+
+                if (showPro) ...[
+                  const SizedBox(height: 20),
+                  _buildProMenuCard(),
                 ],
 
                 const SizedBox(height: 32),
@@ -468,6 +490,46 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen>
   /// On by default; turning it off stops all usage counts (UsageStatsService).
   Widget _buildUsageStatsCard() {
     final l10n = AppLocalizations.of(context)!;
+    return _switchCard(
+      title: l10n.appInfoUsageStatsTitle,
+      icon: Icons.insights_outlined,
+      label: l10n.appInfoUsageStatsLabel,
+      subtitle: l10n.appInfoUsageStatsSubtitle,
+      switchKey: const ValueKey('usageStatsSwitch'),
+      value: _usageStatsOn ?? true,
+      onChanged: (on) async {
+        setState(() => _usageStatsOn = on);
+        await UsageStatsService.setEnabled(on);
+      },
+    );
+  }
+
+  /// Brings the Invoiceo Pro pages back to the menu, or hides them.
+  Widget _buildProMenuCard() {
+    final l10n = AppLocalizations.of(context)!;
+    return _switchCard(
+      title: 'INVOICEO PRO', // a name: the same in every language
+      icon: Icons.workspace_premium_outlined,
+      label: l10n.proMenuSwitchLabel,
+      subtitle: l10n.proMenuSwitchSubtitle,
+      switchKey: const ValueKey('proMenuSwitch'),
+      value: ref.watch(proMenuProvider),
+      onChanged: (on) async {
+        ref.read(proMenuProvider.notifier).state = on;
+        await ProOfferService.setMenuHidden(!on);
+      },
+    );
+  }
+
+  Widget _switchCard({
+    required String title,
+    required IconData icon,
+    required String label,
+    required String subtitle,
+    required Key switchKey,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Card(
       elevation: 0,
@@ -482,7 +544,7 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.appInfoUsageStatsTitle,
+              title,
               style: TextStyle(
                 fontSize: AppFontSize.xsmall,
                 fontWeight: FontWeight.w700,
@@ -495,18 +557,18 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen>
             const SizedBox(height: 16),
             Row(
               children: [
-                Icon(Icons.insights_outlined, size: 18, color: muted),
+                Icon(icon, size: 18, color: muted),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.appInfoUsageStatsLabel,
+                      Text(label,
                           style: const TextStyle(
                               fontSize: AppFontSize.medium,
                               fontWeight: FontWeight.w500)),
                       const SizedBox(height: 3),
-                      Text(l10n.appInfoUsageStatsSubtitle,
+                      Text(subtitle,
                           style: TextStyle(
                               fontSize: AppFontSize.xsmall, color: muted)),
                     ],
@@ -514,12 +576,9 @@ class _AppInfoScreenState extends ConsumerState<AppInfoScreen>
                 ),
                 const SizedBox(width: 16),
                 Switch(
-                  key: const ValueKey('usageStatsSwitch'),
-                  value: _usageStatsOn ?? true,
-                  onChanged: (on) async {
-                    setState(() => _usageStatsOn = on);
-                    await UsageStatsService.setEnabled(on);
-                  },
+                  key: switchKey,
+                  value: value,
+                  onChanged: onChanged,
                 ),
               ],
             ),
