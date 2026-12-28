@@ -55,7 +55,7 @@ when a `v*` tag is pushed.
 
 ## Support
 
-Use the [contact page](https://invoiceo.in/contact.html) or write to madhanprasat2002r@gmail.com.
+Use the [contact page](https://invoiceo.in/contact.html) or write to support@invoiceo.in.
 
 ## License
 

@@ -6,9 +6,9 @@ class AppConfig
   static const brandName = "Invoiceo";
   /// Short technical name (backup metadata, file names).
   static const name = "invoiceo";
-  static const version = "v1.0.19";
+  static const version = "v1.0.20";
   static const developer = "Madhan Prasath";
-  static const supportEmail = "madhanprasat2002r@gmail.com";
+  static const supportEmail = "support@invoiceo.in";
   /// Support request form (Google Forms) — Help → Contact Support opens it.
   static const supportForm = "https://docs.google.com/forms/d/e/1FAIpQLSc6HAtInB-gJv9T2vwfLHoy26V2T-jTh83cMCBbuY889UwOuA/viewform";
   static const buyMeCoffee = "https://buymeacoffee.com/madcreations";

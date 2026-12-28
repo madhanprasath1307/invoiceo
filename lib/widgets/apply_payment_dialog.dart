@@ -188,7 +188,10 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
             Container(
               padding: const EdgeInsets.fromLTRB(20, 18, 12, 18),
               decoration: BoxDecoration(
-                color: theme.appBarTheme.backgroundColor ?? theme.primaryColor,
+                // The light theme's app bar is white, and so are the words here.
+                color: theme.brightness == Brightness.dark
+                    ? theme.appBarTheme.backgroundColor ?? theme.primaryColor
+                    : theme.primaryColor,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(16),
                   topRight: Radius.circular(16),

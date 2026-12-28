@@ -2,7 +2,7 @@ display_name: Invoiceo
 package_name: invoiceo
 maintainer:
   name: Madhan Prasath (Madcreations)
-  email: madhanprasat2002r@gmail.com
+  email: support@invoiceo.in
 priority: optional
 section: x11
 # Required by fastforge (KB). About the size of the Linux bundle with its fonts.

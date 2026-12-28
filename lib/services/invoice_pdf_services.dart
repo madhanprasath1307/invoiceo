@@ -93,18 +93,6 @@ class InvoicePdfServices {
     }
   }
 
-  static Future<void> deleteInvoice(
-      BuildContext context, Invoice invoice) async {
-    try {
-      await BackendServices.invoices.deleteInvoice(invoice.id);
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error deleting PDF: $e')));
-      }
-    }
-  }
-
   static Future<void> showInvoiceDetails(
       BuildContext context, Invoice invoice) async {
     String money(double v) => '${invoice.currencySymbol} ${v.toStringAsFixed(2)}';

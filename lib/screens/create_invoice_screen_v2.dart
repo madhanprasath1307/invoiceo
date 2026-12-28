@@ -883,8 +883,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     // to: scanning twice gave e.g. 1001 units). The screen-wide scanner
     // capture delivers it here instead.
     _addPromptScan = (code) {
-      final own = product.hsncode.trim().toLowerCase();
-      if (own.isNotEmpty && code.trim().toLowerCase() == own) {
+      final scanned = code.trim().toLowerCase();
+      final own = [
+        _productMetadata[product.id]?.skuCode ?? '',
+        product.hsncode,
+      ].map((c) => c.trim().toLowerCase());
+      if (scanned.isNotEmpty && own.contains(scanned)) {
         // The item being added, scanned again: one more of it.
         final next = (double.tryParse(quantityController.text) ?? 1.0) + 1;
         final text = next == next.roundToDouble()

@@ -67,6 +67,7 @@ import 'package:invoiceo/widgets/pro_style.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:invoiceo/common/app_config.dart';
 import 'package:invoiceo/theme/brand_colors.dart';
+import 'package:invoiceo/utils/error_handler.dart';
 // invoice.type is a raw internal value ('Invoice'/'Quotation'/'Receipt') used
 // for comparisons throughout this file — only the displayed label is localized.
 String _invoiceTypeLabel(BuildContext context, String type) {
@@ -3529,53 +3530,24 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     }
   }
 
-  void _showDeleteDialog(Invoice invoice) {
+  /// Same as the Invoices page: the bill goes to Trash and can be restored.
+  Future<void> _showDeleteDialog(Invoice invoice) async {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8)),
-              child: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-            ),
-            const SizedBox(width: 12),
-            Text(l10n.dashboardDeleteInvoiceTitle),
-          ],
-        ),
-        content: Text(
-          l10n.dashboardDeleteInvoiceBody(invoice.invoiceNumber ?? invoice.id),
-          style: const TextStyle(fontSize: 15),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.actionCancel,
-                style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              InvoicePdfServices.deleteInvoice(context, invoice);
-              _loadDashboardData();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
-            ),
-            child: Text(l10n.actionDelete),
-          ),
-        ],
-      ),
+    final confirmed = await AppError.confirm(
+      context,
+      title: l10n.invoiceMgmtMoveToTrashTitle,
+      message:
+          l10n.invoiceMgmtMoveToTrashBody(invoice.invoiceNumber ?? invoice.id),
+      confirmLabel: l10n.invoiceMgmtMoveToTrashTitle,
+      confirmColor: Colors.orange,
     );
+    if (!confirmed) return;
+    await ref.read(invoiceRepositoryProvider).softDeleteInvoice(invoice.id);
+    if (!mounted) return;
+    await _loadDashboardData();
+    if (mounted) {
+      AppError.showSuccess(context, l10n.invoiceMgmtMovedToTrashMessage);
+    }
   }
 
   // ── Layout Toggle ───────────────────────────────────────────────────────────
