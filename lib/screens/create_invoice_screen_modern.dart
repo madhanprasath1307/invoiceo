@@ -673,6 +673,14 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
     _screenFocusNode.requestFocus();
   }
 
+  /// The finished page ("Invoice Created") replaces the form. A text box that
+  /// had the focus goes away with it, and the shortcuts (Ctrl+P, O, N, R, Q
+  /// and F11) got no keys until a click; so the screen takes the focus first.
+  void _focusFinishedPage() {
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    _screenFocusNode.requestFocus();
+  }
+
   bool _aTextBoxHasFocus() {
     final ctx = FocusManager.instance.primaryFocus?.context;
     if (ctx == null) return false;
@@ -1856,6 +1864,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
         currentInvoiceNumber = savedInvoice.invoiceNumber ?? savedInvoice.id;
         isLoading = false;
       });
+      _focusFinishedPage();
       if (paymentFailure != null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(AppLocalizations.of(context)!.createInvoicePaymentSaveFailed(paymentFailure)),
@@ -4337,6 +4346,7 @@ class _CreateInvoiceScreenModernState extends ConsumerState<CreateInvoiceScreenM
           _justUpdated = true;
         }
       });
+      if (toFinishedScreen) _focusFinishedPage();
       _markFormClean();
 
       ScaffoldMessenger.of(context).showSnackBar(

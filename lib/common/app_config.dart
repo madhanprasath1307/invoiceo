@@ -6,7 +6,7 @@ class AppConfig
   static const brandName = "Invoiceo";
   /// Short technical name (backup metadata, file names).
   static const name = "invoiceo";
-  static const version = "v1.0.20";
+  static const version = "v1.0.21";
   static const developer = "Madhan Prasath";
   static const supportEmail = "support@invoiceo.in";
   /// Support request form (Google Forms) — Help → Contact Support opens it.
